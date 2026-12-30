@@ -56,6 +56,7 @@ export function Featured({ id }: { id?: string }) {
       )}
       <div className={s.links}>
         <Link href="/thoi-tiet/ha-noi">Thời tiết Hà Nội & toàn quốc →</Link>
+        <Link href="/tinh-lai-suat">Tính lãi tiết kiệm →</Link>
         <Link href="/lich-am">Lịch âm hôm nay →</Link>
         <Link href="/lich-xem-tv">VTV3 · Xem và hẹn giờ →</Link>
         {events

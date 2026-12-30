@@ -2,6 +2,11 @@ import { events } from "./dates";
 import { places } from "./weather/places";
 const index = [
   {
+    name: "Tính lãi tiết kiệm",
+    href: "/tinh-lai-suat",
+    keywords: "lãi suất ngân hàng tính lãi suất tiết kiệm tiền gửi đáo hạn",
+  },
+  {
     name: "Lịch âm hôm nay · Đổi ngày âm dương",
     href: "/lich-am",
     keywords:

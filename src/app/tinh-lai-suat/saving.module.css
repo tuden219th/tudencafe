@@ -1,0 +1,263 @@
+.page {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top left, #fdf2dd, transparent 60%),
+    linear-gradient(135deg, #fdfcf7, #e4f1eb);
+  color: #183e35;
+  padding: 24px 4vw 54px;
+  font-size: 15px;
+}
+.wrap {
+  max-width: 1050px;
+  margin: auto;
+}
+.page nav,
+.page footer,
+.heading,
+.heading button,
+.receipt dl div,
+.title,
+.private,
+.entry .check,
+.chips {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.page nav,
+.page footer,
+.heading,
+.receipt dl div {
+  justify-content: space-between;
+}
+.page a,
+.heading button {
+  font-weight: 600;
+  color: #8a411f;
+  font-size: 14px;
+}
+.page nav a:first-child {
+  font:
+    700 38px var(--font-logo),
+    cursive;
+  color: #af4e20;
+}
+.page h1 {
+  font:
+    700 clamp(36px, 6vw, 60px)/1.1 "Times New Roman",
+    serif;
+  margin: 32px 0 12px;
+}
+.page p {
+  line-height: 1.65;
+  color: #485e55;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 26px;
+  margin: 26px 0;
+}
+.grid > * {
+  min-width: 0;
+}
+.entry,
+.receipt {
+  background: #fffffc;
+  border-radius: 24px;
+  box-shadow: 0 10px 42px #22443309;
+  padding: clamp(18px, 3vw, 34px);
+}
+.heading h2 {
+  font:
+    700 26px "Times New Roman",
+    serif;
+}
+.entry label {
+  display: block;
+  margin-top: 21px;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.entry input:not([type="checkbox"]) {
+  display: block;
+  border: 1px solid #c8d7ce;
+  background: #fafcf9;
+  border-radius: 12px;
+  margin-top: 8px;
+  padding: 13px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 17px;
+  color: #183e35;
+  min-height: 51px;
+}
+.entry input:focus-visible,
+.page button:focus-visible {
+  outline: 3px solid #cb894c;
+}
+.entry input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  accent-color: #23624f;
+}
+.entry p {
+  font-size: 13px;
+  color: #9e3f21;
+  margin-top: 6px;
+}
+.chips {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.chips button {
+  background: #eef4ef;
+  font-weight: 600;
+  padding: 9px 11px;
+  min-width: 36px;
+  font-size: 13px;
+  border-radius: 20px;
+}
+.chips button[aria-pressed="true"] {
+  background: #205747;
+  color: white;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.receipt {
+  background:
+    radial-gradient(ellipse at 95% 0, #426e5a, transparent 54%), #123f35;
+  color: #fffefa;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.receipt:before {
+  content: "";
+  position: absolute;
+  top: -135px;
+  right: -100px;
+  border: 1px solid #ffe8b33d;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 25px #fff4c80d,
+    0 0 0 50px #fff4c80a,
+    0 0 0 75px #fff4c806;
+  z-index: -1;
+}
+.receipt strong {
+  display: block;
+  font-size: clamp(26px, 3.4vw, 42px);
+  color: #ffe0a3;
+  margin: 15px 0 25px;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.receipt dl div {
+  padding: 15px 0;
+  border-top: 1px solid #ffffff29;
+  flex-wrap: wrap;
+}
+.receipt dl div:last-child {
+  padding-bottom: 0;
+  font-size: 17px;
+}
+.receipt dd {
+  font-weight: 600;
+}
+.receipt p {
+  color: white;
+}
+.diff {
+  padding: 16px;
+  background: #ffffff15;
+  border-radius: 14px;
+  margin-top: 22px;
+  line-height: 1.65;
+}
+.note,
+.private {
+  font-size: 14px;
+  margin: 18px 12px;
+}
+.private svg {
+  flex-shrink: 0;
+}
+.page details {
+  border-block: 1px solid #cad9ce;
+  padding: 18px 0;
+}
+.page summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.page details p,
+.page footer {
+  margin: 14px 0;
+}
+.page footer {
+  flex-wrap: wrap;
+}
+.quick {display:none}
+@media (max-width: 780px) {
+  .page .quick {
+    display:flex;
+    position:sticky;
+    top:6px;
+    z-index:2;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+    gap:6px;
+    padding:14px;
+    background:#17483b;
+    color:#fffefa;
+    border-radius:15px;
+    margin:-6px -6px 18px;
+    font-size:13px;
+  }
+  .quick b {color:#ffe0a3;font-size:16px}
+  .entry input {scroll-margin-top:95px}
+  .receipt {scroll-margin-top:14px}
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .page {
+    padding-top: 14px;
+  }
+  .page h1 {
+    margin-top: 20px;
+  }
+  .entry label {
+    font-size: 13px;
+    margin-top: 14px;
+  }
+  .chips button {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .row {
+    gap: 8px;
+  }
+  .page nav a:first-child {
+    font-size: 29px;
+  }
+  .page nav a {
+    font-size: 12px;
+  }
+  .grid {
+    margin-top: 16px;
+  }
+  .receipt strong {
+    font-size: clamp(23px, 6.8vw, 36px);
+  }
+}

@@ -7,6 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return [
+    {url:"https://tudencafe.com/tinh-lai-suat"},
     ...places.map(p=>({url:"https://tudencafe.com/thoi-tiet/"+p.slug,changeFrequency:"hourly" as const})),
     {url:"https://tudencafe.com/lich-am",changeFrequency:"daily"},
     {url:"https://tudencafe.com/lich-xem-tv"},
