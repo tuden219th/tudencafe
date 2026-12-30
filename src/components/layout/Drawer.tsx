@@ -27,7 +27,7 @@ const menu = [
   { icon: Coffee, title: "Menu chọn món", href: "#menu" },
   { icon: BookOpen, title: "Kiến thức cà phê", href: "/coffee" },
   { icon: Sparkles, title: "Trợ lý ảo AI", href: "#assistant" },
-  { icon: Newspaper, title: "Bài viết tản mạn", href: "/blog" },
+  { icon: Newspaper, title: "Tin tức, báo chí", href: "/blog" },
   { icon: Users, title: "Về chúng tôi", href: "/about" },
   { icon: MapPin, title: "Liên hệ", href: "/contact" },
 ];
