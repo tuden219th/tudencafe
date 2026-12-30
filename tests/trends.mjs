@@ -1,5 +1,17 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
+import {lunar,firstDay,lastDay,dayMs} from "../src/lib/lunar.ts";
+test("Vietnamese lunar calendar boundaries and leap month",()=>{
+  for(const [iso,y,m,d,leap] of [["2025-07-25",2025,6,1,true],["2027-02-05",2026,12,29,false],["2027-02-06",2027,1,1,false],["2026-02-17",2026,1,1,false]]){
+    const a=lunar(Date.parse(iso)/dayMs);
+    assert.deepEqual([a.year,a.month,a.day,a.leap],[y,m,d,leap]);
+  }
+  for(let d=firstDay;d<=lastDay;d++){
+    const a=lunar(d);
+    assert.ok(a.length===29||a.length===30);
+    assert.equal(a.start+a.day-1,d);
+  }
+});
 import {calendar} from "../src/lib/tv.ts";
 test("Calendar uses UTC+7 and rejects elapsed alarms",()=>{
   const now=Date.parse("2026-12-30T10:00:00Z");

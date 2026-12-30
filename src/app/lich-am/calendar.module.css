@@ -1,0 +1,138 @@
+.calendar {
+  margin: 24px 0;
+}
+.summary,
+.inputs,
+.grid,
+.tabs,
+.head {
+  display: grid;
+  gap: 8px;
+}
+.summary,
+.tabs {
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+}
+.summary {
+  background: linear-gradient(115deg, #153a33, #2e5b47);
+  color: #fff7df;
+  padding: 26px 6px;
+  border-radius: 15px;
+  align-items: center;
+}
+.summary small {
+  color: #ffe2ad;
+  font-size: clamp(12px, 2vw, 15px);
+}
+.summary strong {
+  display: block;
+  font:
+    700 clamp(20px, 4vw, 36px) "Times New Roman",
+    serif;
+  margin-top: 8px;
+}
+.summary div + div {
+  border-left: 1px solid #ffffff50;
+}
+.tabs {
+  margin: 20px 0;
+}
+.calendar button {
+  padding: 10px 4px;
+  border-radius: 9px;
+}
+.calendar button:not([aria-pressed="true"]) {
+  color: #1c473d;
+  background: #eff3ec;
+}
+.calendar button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.inputs {
+  grid-template-columns: 1fr 1.25fr 0.85fr;
+  font-size: 13px;
+}
+.inputs select {
+  background: white;
+  border: 1px solid #c5d2c8;
+  border-radius: 8px;
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  padding: 10px 4px;
+  font-size: 16px;
+}
+.head {
+  grid-template-columns: 40px 1fr 40px auto;
+  align-items: center;
+  text-align: center;
+  margin: 24px 0 14px;
+}
+.head button {
+  font-size: 23px;
+  line-height: 1;
+  height: 42px;
+}
+.head button:last-child {
+  font-size: 13px;
+  padding-inline: 10px;
+}
+.grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: clamp(3px, 1vw, 8px);
+}
+.grid b {
+  font-size: 13px;
+  padding-bottom: 5px;
+}
+.grid button {
+  position: relative;
+  font-size: 18px;
+  min-height: 58px;
+}
+.grid button span {
+  display: block;
+  font-size: 12px;
+  opacity: 0.85;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.grid button[data-sunday="true"]:not([aria-pressed="true"]),
+.grid b:last-of-type {
+  color: #9a430e;
+}
+.grid button[aria-current="date"],
+.calendar button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px #cf792c;
+}
+.grid i {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 5px;
+  height: 5px;
+  background: #df852d;
+  border-radius: 50%;
+}
+@media (max-width: 380px) {
+  .grid button {
+    font-size: 16px;
+    padding-inline: 0;
+  }
+  .grid button span {
+    font-size: 11px;
+  }
+  .head {
+    gap: 4px;
+    font-size: 14px;
+  }
+  .summary strong {
+    font-size: 18px;
+  }
+  .inputs {
+    font-size: 12px;
+  }
+}

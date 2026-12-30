@@ -55,6 +55,7 @@ export function Featured({ id }: { id?: string }) {
         </div>
       )}
       <div className={s.links}>
+        <Link href="/lich-am">Lịch âm hôm nay →</Link>
         <Link href="/lich-xem-tv">VTV3 · Xem và hẹn giờ →</Link>
         {events
           .filter((e) => e !== active && (!now || momentVN(e.date) > now))
