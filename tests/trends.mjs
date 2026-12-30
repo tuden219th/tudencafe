@@ -1,5 +1,13 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
+import {calendar} from "../src/lib/tv.ts";
+test("Calendar uses UTC+7 and rejects elapsed alarms",()=>{
+  const now=Date.parse("2026-12-30T10:00:00Z");
+  const file=calendar("VTV3","2026-12-31T01:00",10,now);
+  assert.match(file,/DTSTART:20261230T180000Z/);
+  assert.match(file,/TRIGGER:-PT10M/);
+  assert.equal(calendar("VTV3","2026-12-30T17:04",5,now),null);
+});
 import {parseTrends} from "../src/lib/trends.ts";
 import {remaining, todayVN, daysBetween} from "../src/lib/dates.ts";
 

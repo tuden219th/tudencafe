@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return [
+    {url:"https://tudencafe.com/lich-xem-tv"},
     {url:"https://tudencafe.com/tinh-ngay"},
     ...events.map(e=>({url:"https://tudencafe.com/dem-nguoc/"+e.id})),
     ...articles().map(post => ({

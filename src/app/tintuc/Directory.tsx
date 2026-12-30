@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { matchTools } from "@/lib/toolIndex";
 import { Featured } from "@/components/TimeTools";
 import Image from "next/image";
 import { useState } from "react";
@@ -39,6 +40,7 @@ export default function Directory({ posts }: { posts: BlogPost[] }) {
   const [query, setQuery] = useState("");
   const [category, select] = useState("Tất cả");
   const term = fold(query.trim());
+  const tools = category === "Tất cả" ? matchTools(term) : [];
   const results = posts.filter(
     (p) =>
       (category === "Tất cả" || category === p.category) &&
@@ -64,13 +66,13 @@ export default function Directory({ posts }: { posts: BlogPost[] }) {
           <input
             type="search"
             value={query}
-            placeholder="Tìm bài viết…"
-            aria-label="Tìm bài viết"
+            placeholder="Bài viết, tiện ích…"
+            aria-label="Tìm bài viết và tiện ích"
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
       </div>
-      {!term && category==="Tất cả" && <Featured/>}
+      {!term && category === "Tất cả" && <Featured />}
       <div className={s.columns}>
         <div>
           <h1 className={s.label}>
@@ -80,6 +82,11 @@ export default function Directory({ posts }: { posts: BlogPost[] }) {
                 ? "Mới từ Từ Đến"
                 : category}
           </h1>
+          {tools.map((t) => (
+            <Link className={s.next} key={t.href} href={t.href}>
+              {t.name} →
+            </Link>
+          ))}
           {lead ? (
             <Link className={s.lead} href={"/tintuc/" + lead.slug}>
               <div className={s.visual}>
@@ -107,7 +114,7 @@ export default function Directory({ posts }: { posts: BlogPost[] }) {
                 <b>Đọc bài →</b>
               </div>
             </Link>
-          ) : (
+          ) : tools.length ? null : (
             <div className={s.empty} role="status">
               Không tìm thấy bài phù hợp.{" "}
               <button

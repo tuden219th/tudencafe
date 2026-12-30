@@ -1,5 +1,6 @@
 "use client";
-import Link from 'next/link';
+import Link from "next/link";
+import { matchTools } from "@/lib/toolIndex";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { supabase } from "@/lib/supabase/client";
 import type { Trend } from "@/lib/trends";
@@ -135,21 +136,29 @@ export default function Board() {
           </p>
           {!rows.length && <p>Không có từ khóa phù hợp.</p>}
           {rows.map((t, i) => (
-            <a
-              className={s.line}
-              target="_blank"
-              rel="noreferrer"
-              key={t.title + i}
-              href={
-                "https://trends.google.com/trends/explore?geo=VN&date=now%201-d&q=" +
-                encodeURIComponent(t.title)
-              }
-            >
-              <span>
-                {t.title} ↗<small>{format(t.published)}</small>
-              </span>
-              <b>{t.volume.toLocaleString("vi-VN")}+</b>
-            </a>
+            <div key={t.title + i}>
+              <a
+                className={s.line}
+                target="_blank"
+                rel="noreferrer"
+                href={
+                  "https://trends.google.com/trends/explore?geo=VN&date=now%201-d&q=" +
+                  encodeURIComponent(t.title)
+                }
+              >
+                <span>
+                  {t.title} ↗<small>{format(t.published)}</small>
+                </span>
+                <b>{t.volume.toLocaleString("vi-VN")}+</b>
+              </a>
+              {matchTools(t.title).map((tool) => (
+                <p key={tool.href}>
+                  <Link href={tool.href}>
+                    Tiện ích liên quan · {tool.name} →
+                  </Link>
+                </p>
+              ))}
+            </div>
           ))}
           <p>
             <a
