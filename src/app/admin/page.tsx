@@ -1,6 +1,7 @@
 "use client";
 
 
+import Link from 'next/link';
 import {
 useAuth
 } from "@/context/AuthContext";
@@ -36,6 +37,7 @@ Xin chào:
 </p>
 
 
+<Link href="/admin/xuhuong">Xu hướng tìm kiếm Việt Nam →</Link>
 <div className="grid grid-cols-3 gap-5 mt-10">
 
 

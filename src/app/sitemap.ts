@@ -1,10 +1,13 @@
 import { articles, iso } from "@/lib/blog/news";
+import { events } from "@/lib/dates";
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return [
+    {url:"https://tudencafe.com/tinh-ngay"},
+    ...events.map(e=>({url:"https://tudencafe.com/dem-nguoc/"+e.id})),
     ...articles().map(post => ({
       url: "https://tudencafe.com/tintuc/" + post.slug,
       lastModified: new Date(iso(post.date)),

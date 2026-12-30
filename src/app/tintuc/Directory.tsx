@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Featured } from "@/components/TimeTools";
 import Image from "next/image";
 import { useState } from "react";
 import {
@@ -69,6 +70,7 @@ export default function Directory({ posts }: { posts: BlogPost[] }) {
           />
         </label>
       </div>
+      {!term && category==="Tất cả" && <Featured/>}
       <div className={s.columns}>
         <div>
           <h1 className={s.label}>

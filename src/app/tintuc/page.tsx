@@ -1,12 +1,12 @@
 import { articles } from "@/lib/blog/news";
 import Directory from "./Directory";
 export const metadata = {
-  title: "Tin tức và góc đọc",
+  title: "Góc đọc và tiện ích theo ngày",
   description:
-    "Bài viết của Từ Đến Coffee về cà phê, ứng dụng và học tập. Tra cứu các cổng thông tin chính thức.",
+    "Đếm ngược năm mới và Tết, tính số ngày giữa hai mốc, tra cứu nguồn chính thức và đọc bài viết của Từ Đến.",
   alternates: { canonical: "/tintuc" },
   openGraph: {
-    title: "Tin tức | Từ Đến Coffee",
+    title: "Góc đọc và tiện ích | Từ Đến Coffee",
     url: "/tintuc",
     description: "Góc đọc và danh mục nguồn tra cứu của Từ Đến.",
   },

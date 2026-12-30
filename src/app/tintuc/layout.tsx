@@ -14,7 +14,7 @@ export default function NewsLayout({
           Từ Đến
         </Link>
         <Link href="/tintuc" className={s.name}>
-          Tin tức
+          Góc đọc
         </Link>
         <Link href="/" className={s.home}>
           <ArrowLeft size={16} /> Trang chủ

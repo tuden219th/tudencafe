@@ -66,7 +66,7 @@ const apps = [
   },
   {
     icon: Newspaper,
-    title: "Tin tức",
+    title: "Góc đọc",
     href: "/tintuc",
   },
   {

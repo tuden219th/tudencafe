@@ -305,7 +305,8 @@
     gap: 16px;
   }
   .visual {
-    min-height: 210px;
+    width: 100%;
+    min-height: 0;
     aspect-ratio: 1.6;
   }
   .row {
