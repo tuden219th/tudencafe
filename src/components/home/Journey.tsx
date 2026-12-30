@@ -2,6 +2,8 @@
 
 import { motion } from "framer-motion";
 
+import s from "./StorySections.module.css";
+
 const steps = [
   {
     number: "01",
@@ -25,276 +27,45 @@ const steps = [
   },
 ];
 
-
 export default function Journey() {
   return (
-    <section
-      id="journey"
-      className="overflow-hidden bg-[#FFFCF8] py-20 md:py-28"
-    >
-      <div className="mx-auto flex max-w-7xl flex-col items-center px-5 md:px-6">
-
-        <div className="mx-auto max-w-2xl text-center">
-
-          <p className="
-            text-xs
-            font-medium
-            uppercase
-            tracking-[0.35em]
-            text-[var(--primary)]
-          ">
-            Bốn nhịp ở Từ Đến
-          </p>
-
-
-          <h2 className="
-            mt-4
-            font-[var(--font-playfair)]
-            text-4xl
-            leading-[1.05]
-            md:text-5xl
-          ">
+    <section id="journey" className={s.journey}>
+      <div className={s.inner}>
+        <div className={s.intro}>
+          <small>Bốn nhịp ở Từ Đến</small>
+          <h2>
             Một ly cà phê,
-            <br className="hidden md:block" />
-             một hành trình nhỏ.
+            <br /> một hành trình nhỏ.
           </h2>
-
-
-          <p className="
-            mx-auto
-            mt-5
-            max-w-xl
-            text-[15px]
-            leading-7
-            text-[#3B2416]/70
-            md:text-base
-          ">
-            Có những ngày ta không cần một điều gì quá lớn —
-            chỉ cần một nơi để dừng, nạp lại năng lượng và đi tiếp.
+          <p>
+            Có những ngày ta không cần một điều gì quá lớn — chỉ cần một nơi để
+            dừng, nạp lại năng lượng và đi tiếp.
           </p>
-
         </div>
-
-
-
-        <ol
-          className="
-            relative
-            mx-auto
-            mt-12
-            w-full
-            max-w-5xl
-
-            md:mt-20
-            md:grid
-            md:grid-cols-4
-            md:gap-12
-          "
-        >
-
-          {/* Mobile timeline line */}
-          <motion.span
-            aria-hidden="true"
-            initial={{ scaleY: 0 }}
-            whileInView={{ scaleY: 1 }}
-            viewport={{ once: true }}
-            transition={{
-              duration: 1,
-              ease: "easeOut",
-            }}
-            className="
-              absolute
-              left-[2.25rem]
-              top-10
-              bottom-10
-              w-px
-              origin-top
-              bg-[#C96A2B]/25
-
-              md:hidden
-            "
-          />
-
-
-          {/* Desktop timeline line */}
-          <motion.span
-            aria-hidden="true"
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true }}
-            transition={{
-              duration: 1,
-              ease: "easeOut",
-            }}
-            className="
-              absolute
-              left-[12.5%]
-              right-[12.5%]
-              top-7
-              hidden
-              h-px
-              origin-left
-              bg-[#C96A2B]/25
-
-              md:block
-            "
-          />
-
-
-
+        <ol className={s.steps}>
           {steps.map((step, index) => (
-
             <motion.li
               key={step.number}
-              initial={{
-                opacity: 0,
-                y: 30,
-              }}
-              whileInView={{
-                opacity: 1,
-                y: 0,
-              }}
-              viewport={{
-                once: true,
-                amount: 0.3,
-              }}
-              transition={{
-                duration: 0.6,
-                delay: index * 0.15,
-              }}
-            className="
-              group
-              relative
-              w-full
-
-              grid
-              grid-cols-[4.5rem_1fr]
-              gap-4
-              py-6
-
-              md:block
-              md:p-0
-            "
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.45, delay: index * 0.08 }}
             >
-
-
-              <motion.span
-                whileHover={{
-                  scale: 1.12,
-                }}
-                className="
-                  relative
-                  z-10
-                  flex
-                  h-[4.5rem]
-                  w-[4.5rem]
-                  items-center
-                  justify-center
-
-                  rounded-full
-                  border
-                  border-[#C96A2B]/25
-                  bg-[#FFFCF8]
-
-                  font-[var(--font-playfair)]
-                  text-xl
-                  text-[var(--primary)]
-
-                  transition-shadow
-
-                  hover:shadow-[0_0_0_8px_rgba(201,106,43,0.12)]
-
-                  md:mx-auto
-                  md:h-14
-                  md:w-14
-                  md:bg-[#C96A2B]
-                  md:text-white
-                "
-              >
+              <motion.span whileHover={{ scale: 1.08 }}>
                 {step.number}
               </motion.span>
-
-
-
-              <div
-                className="
-                  pt-1
-
-                  md:mt-10
-                  md:text-center
-                "
-              >
-
-                <h3 className="
-                  font-[var(--font-playfair)]
-                  text-[1.7rem]
-                  leading-tight
-
-                  md:text-2xl
-                ">
-                  {step.title}
-                </h3>
-
-
-                <p className="
-                  mt-2
-                  max-w-sm
-                  text-[15px]
-                  leading-7
-                  text-[#3B2416]/70
-
-                  md:mx-auto
-                ">
-                  {step.text}
-                </p>
-
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
               </div>
-
-
             </motion.li>
-
           ))}
-
         </ol>
-
-
-
-        <motion.p
-          initial={{
-            opacity: 0,
-          }}
-          whileInView={{
-            opacity: 1,
-          }}
-          viewport={{
-            once: true,
-          }}
-          transition={{
-            delay: 0.8,
-          }}
-          className="
-            mt-16
-            flex
-            flex-col
-            items-center
-            text-xl
-            italic
-            text-[var(--primary)]
-
-            md:mt-20
-          "
-        >
-          <span>
-            From where you are,
-          </span>
-
-          <span className="translate-x-4">
-            To where you want to be.
-          </span>
-
-        </motion.p>
-
-
+        <p className={s.signature}>
+          From where you are,
+          <br />
+          To where you want to be.
+        </p>
       </div>
     </section>
   );
