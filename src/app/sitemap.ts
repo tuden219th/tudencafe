@@ -1,11 +1,13 @@
 import { articles, iso } from "@/lib/blog/news";
 import { events } from "@/lib/dates";
+import {places} from "@/lib/weather/places";
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return [
+    ...places.map(p=>({url:"https://tudencafe.com/thoi-tiet/"+p.slug,changeFrequency:"hourly" as const})),
     {url:"https://tudencafe.com/lich-am",changeFrequency:"daily"},
     {url:"https://tudencafe.com/lich-xem-tv"},
     {url:"https://tudencafe.com/tinh-ngay"},

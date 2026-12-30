@@ -1,4 +1,5 @@
 import { events } from "./dates";
+import { places } from "./weather/places";
 const index = [
   {
     name: "Lịch âm hôm nay · Đổi ngày âm dương",
@@ -31,7 +32,26 @@ export function matchTools(query: string) {
       .replaceAll("đ", "d")
       .replace(/\s+/g, "");
   const q = normalize(query);
+  if (q === "thoitiet" || q === "dubaothoitiet")
+    return [
+      { name: "Thời tiết Hà Nội và toàn quốc", href: "/thoi-tiet/ha-noi" },
+    ];
+  const local = q.replace(/^(dubao)?thoitiet/, "");
+  const forecasts =
+    local.length >= 2
+      ? places
+          .filter((p) => normalize(p.name + " " + p.aliases).includes(local))
+          .map((p) => ({
+            name: "Thời tiết " + p.name,
+            href: "/thoi-tiet/" + p.slug,
+          }))
+      : [];
   return q
-    ? index.filter((t) => normalize(t.name + " " + t.keywords).includes(q))
+    ? [
+        ...forecasts,
+        ...index.filter((t) =>
+          normalize(t.name + " " + t.keywords).includes(q),
+        ),
+      ]
     : [];
 }

@@ -7,6 +7,7 @@ import {
   Cpu,
   Compass,
   Music,
+  CloudSun,
   BookOpen,
   Newspaper,
   Users,
@@ -68,6 +69,11 @@ const apps = [
     icon: Newspaper,
     title: "Góc đọc",
     href: "/tintuc",
+  },
+  {
+    icon: CloudSun,
+    title: "Thời tiết",
+    href: "/thoi-tiet/ha-noi",
   },
   {
     icon: Users,
