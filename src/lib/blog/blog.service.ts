@@ -2,7 +2,6 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 
-import { getPostBySlug } from "@/lib/blog/blog.repository";
 
 
 const blogDirectory = path.join(
@@ -46,6 +45,8 @@ export async function getBlogPost(slug:string) {
 
   // 2. Nếu không có Markdown thì lấy Supabase
 
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  const { getPostBySlug } = await import("@/lib/blog/blog.repository");
   const post = await getPostBySlug(slug);
 
 

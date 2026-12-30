@@ -28,6 +28,7 @@ export async function getPostBySlug(slug:string){
     .from("blog_posts")
     .select("*")
     .eq("slug",slug)
+    .eq("published",true)
     .single();
 
 
