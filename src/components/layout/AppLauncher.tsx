@@ -6,6 +6,7 @@ import {
   Sparkles,
   Cpu,
   Compass,
+  Music,
   BookOpen,
   Newspaper,
   Users,
@@ -52,6 +53,11 @@ const apps = [
     icon: Compass,
     title: "Hành trình",
     href: "#journey",
+  },
+  {
+    icon: Music,
+    title: "Nghe nhạc",
+    href: "https://music.tudencafe.com",
   },
   {
     icon: BookOpen,
@@ -233,7 +239,7 @@ export default function AppLauncher({
 
           {/* Apps */}
 
-          <div className="relative -top-22 grid w-fit translate-x-4 grid-cols-3 gap-x-2 gap-y-4 min-[430px]:grid-cols-4 lg:grid-cols-5">
+          <div className="relative -top-22 grid w-fit translate-x-4 grid-cols-3 gap-x-2 gap-y-4 min-[430px]:grid-cols-4 md:grid-cols-5">
             {apps.map((app, index) => {
               const Icon = app.icon;
 
