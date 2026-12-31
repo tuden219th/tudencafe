@@ -2,6 +2,12 @@ import { events } from "./dates";
 import { places } from "./weather/places";
 const index = [
   {
+    name: "Tỷ giá và quy đổi ngoại tệ",
+    href: "/ty-gia",
+    keywords:
+      "đổi tiền USD VND EUR JPY KRW CNY GBP đô la mỹ euro yên nhật won hàn quốc nhân dân tệ bảng anh",
+  },
+  {
     name: "Tính lãi tiết kiệm",
     href: "/tinh-lai-suat",
     keywords: "lãi suất ngân hàng tính lãi suất tiết kiệm tiền gửi đáo hạn",
