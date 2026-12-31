@@ -139,7 +139,7 @@
     0 0 0 88px #eec17712;
   z-index: -1;
 }
-.night small {
+.feature .night small {
   color: #ffda94;
   letter-spacing: 0.12em;
   font-size: 11px;
@@ -198,7 +198,7 @@
   .line {
     font-size: 14px;
   }
-  .night small {
+  .feature .night small {
     font-size: 10px;
   }
 }

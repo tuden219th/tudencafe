@@ -1,14 +1,15 @@
 import { articles } from "@/lib/blog/news";
 import Directory from "./Directory";
+const description =
+  "Xem thời tiết Hà Nội và toàn quốc, tra lịch âm hôm nay, đổi ngoại tệ, tính lãi tiết kiệm và đọc những câu chuyện từ Từ Đến Coffee.";
 export const metadata = {
   title: "Góc đọc và tiện ích theo ngày",
-  description:
-    "Đếm ngược năm mới và Tết, tính số ngày giữa hai mốc, tra cứu nguồn chính thức và đọc bài viết của Từ Đến.",
+  description,
   alternates: { canonical: "/tintuc" },
   openGraph: {
     title: "Góc đọc và tiện ích | Từ Đến Coffee",
     url: "/tintuc",
-    description: "Góc đọc và danh mục nguồn tra cứu của Từ Đến.",
+    description,
   },
 };
 export default function News() {

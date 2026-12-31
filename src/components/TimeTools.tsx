@@ -54,7 +54,7 @@ export function Featured({ id }: { id?: string }) {
           )}
         </div>
       )}
-      <div className={s.links}>
+      {id && <div className={s.links}>
         <Link href="/thoi-tiet/ha-noi">Thời tiết Hà Nội & toàn quốc →</Link>
         <Link href="/tinh-lai-suat">Tính lãi tiết kiệm →</Link>
         <Link href="/ty-gia">Tỷ giá & đổi ngoại tệ →</Link>
@@ -68,16 +68,7 @@ export function Featured({ id }: { id?: string }) {
             </Link>
           ))}
         <Link href="/tinh-ngay">Tính khoảng cách giữa hai ngày →</Link>
-        {!id && (
-          <a
-            href="https://trends.google.com/trending?geo=VN"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Xu hướng trên Google Việt Nam ↗
-          </a>
-        )}
-      </div>
+      </div>}
     </div>
   );
 }

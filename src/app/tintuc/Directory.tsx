@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { matchTools } from "@/lib/toolIndex";
 import { Featured } from "@/components/TimeTools";
+import ToolShelf from "./ToolShelf";
 import Image from "next/image";
 import { useState } from "react";
 import {
@@ -72,7 +73,12 @@ export default function Directory({ posts }: { posts: BlogPost[] }) {
           />
         </label>
       </div>
-      {!term && category === "Tất cả" && <Featured />}
+      {!term && category === "Tất cả" && (
+        <>
+          <Featured />
+          <ToolShelf />
+        </>
+      )}
       <div className={s.columns}>
         <div>
           <h1 className={s.label}>

@@ -1,0 +1,116 @@
+.shelf {
+  margin-top: 22px;
+}
+.shelf h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 13px;
+  font: 700 24px/1.2 Georgia, serif;
+  color: #193e34;
+}
+.shelf h2 svg {
+  color: #ba511e;
+  fill: #ffda94;
+}
+.shelf h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  margin-left: 8px;
+  background: #d9dfd7;
+}
+.shelf ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.sky { --ink: #16648c; --wash: #e0f2fc; }
+.peach { --ink: #ab471f; --wash: #ffe8d8; }
+.mint { --ink: #176449; --wash: #dcf2e5; }
+.lilac { --ink: #684b9a; --wash: #eee7ff; }
+.aqua { --ink: #14686c; --wash: #dbf3f2; }
+.rose { --ink: #ac3856; --wash: #ffe3ea; }
+.honey { --ink: #90520c; --wash: #fff0c9; }
+.blue { --ink: #3d55a6; --wash: #e3ebff; }
+.shelf li a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  padding: 14px 16px;
+  border-radius: 17px;
+  background: linear-gradient(120deg, var(--wash), #ffffff85), var(--wash);
+  color: #425451;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: inset 0 0 0 1px #20312e0a;
+}
+.shelf a::before {
+  content: "";
+  position: absolute;
+  top: -55px;
+  right: -36px;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px, 0 0 0 12px var(--wash), 0 0 0 13px;
+  opacity: .12;
+}
+.shelf strong {
+  color: #172f2b;
+  font-size: 15px;
+  margin: 9px 0 2px;
+}
+.badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #ffffffdf;
+  border-radius: 14px;
+  box-shadow: 0 3px 9px #173e3510;
+  color: var(--ink);
+}
+.arrow {
+  position: absolute;
+  right: 16px;
+  top: 17px;
+  color: var(--ink);
+}
+.shelf li a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.shelf li a:is(:hover, :focus-visible, :active) strong {
+  color: var(--ink);
+}
+@media (max-width: 780px) {
+  .shelf ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .shelf li a { padding: 12px; }
+  .shelf strong { font-size: 14px; margin-top: 7px; }
+  .badge { width: 34px; height: 34px; border-radius: 11px; }
+  .badge svg { width: 22px; }
+}
+@media (max-width: 360px) {
+  .shelf li a { padding: 10px 8px; font-size: 11px; }
+  .shelf strong { font-size: 13px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shelf li a, .arrow, .badge {
+    transition: transform .24s ease, box-shadow .24s ease;
+  }
+  .shelf li a:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px #13372d14;
+  }
+  .shelf a:is(:hover, :focus-visible) .badge {
+    transform: rotate(-9deg) scale(1.09);
+  }
+  .shelf a:is(:hover, :focus-visible) .arrow { transform: translateX(4px); }
+  .shelf li a:active { transform: scale(.97); }
+}
