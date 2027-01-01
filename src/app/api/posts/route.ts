@@ -3,12 +3,14 @@ import slugify from "slugify";
 
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { PostSchema } from "@/lib/validation/post";
+import { admin } from "@/lib/editorial/admin";
 
 export async function GET() {
   try {
     const { data, error } = await supabaseAdmin
       .from("posts")
       .select("*")
+      .eq("status", "published")
       .eq("is_deleted", false)
       .order("published_at", {
         ascending: false,
@@ -50,6 +52,9 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!(await admin(request))) {
+      return NextResponse.json({success:false,message:"Yêu cầu quyền quản trị"},{status:403});
+    }
     const body = await request.json();
 
     const parsed = PostSchema.safeParse(body);

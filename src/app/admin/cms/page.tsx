@@ -12,6 +12,7 @@ export default function CmsAdminPage() {
             </h1>
 
             <p className="mt-2 text-gray-500">
+              <Link href="/admin/bientap" className="underline">Duyệt bài công nghệ →</Link><br/>
               <Link href="/admin/xuhuong" className="underline">Xu hướng tìm kiếm Việt Nam →</Link>
             </p>
           </div>

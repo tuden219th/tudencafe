@@ -199,7 +199,7 @@ export default async function ArticlePage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html:
-          JSON.stringify(articleSchema),
+          JSON.stringify(articleSchema).replace(/</g, "\\u003c"),
         }}
       />
 
@@ -318,7 +318,11 @@ export default async function ArticlePage({
           "
         >
 
-          {post.content}
+          {String(post.content).split("\n").map((line,i,lines)=>(
+            <span key={i}>{/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/tag\/[\w.%+-]+$/.test(line)
+              ? <a style={{color:"#16594b",textDecoration:"underline"}} href={line} target="_blank" rel="noopener noreferrer">Xem ghi chú phát hành gốc ↗</a>
+              : line}{i<lines.length-1?"\n":""}</span>
+          ))}
 
         </div>
 
