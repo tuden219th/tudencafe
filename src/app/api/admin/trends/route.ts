@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { adminStatus } from "@/lib/editorial/admin";
 import { unstable_cache } from "next/cache";
 import { parseTrends } from "@/lib/trends";
 const readTrends = unstable_cache(
@@ -22,29 +22,9 @@ export async function GET(request: Request) {
     "X-Robots-Tag": "noindex",
   };
   const fail = (status: number) => new Response(null, { status, headers });
-  const token = request.headers
-    .get("authorization")
-    ?.match(/^Bearer (\S+)$/i)?.[1];
-  if (!token) return fail(401);
+  const status = await adminStatus(request);
+  if (status !== 200) return fail(status);
   try {
-    const db = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        auth: { persistSession: false, autoRefreshToken: false },
-        global: { headers: { Authorization: "Bearer " + token } },
-      },
-    );
-    const {
-      data: { user },
-    } = await db.auth.getUser(token);
-    if (!user) return fail(401);
-    const { data } = await db
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
-    if (data?.role !== "admin") return fail(403);
     return Response.json(await readTrends(), { headers });
   } catch {
     return fail(503);

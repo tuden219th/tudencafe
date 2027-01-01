@@ -25,6 +25,45 @@ function unit(name, dependencies = {}) {
   return out;
 }
 const core = unit("core");
+test("CMS verifies the session and only accepts the matching admin profile", async () => {
+  const db = {
+    auth: {
+      getUser: async (token) => ({
+        data: { user: token === "expired" ? null : { id: token } },
+      }),
+    },
+    from: () => ({
+      select: () => ({
+        eq: (key, id) => ({
+          maybeSingle: async () => ({
+            error: id === "offline",
+            data:
+              id === "missing"
+                ? null
+                : { role: key === "id" && id === "editor" ? "admin" : "user" },
+          }),
+        }),
+      }),
+    }),
+  };
+  const { adminStatus } = unit("admin", {
+    "@/lib/supabase/admin": { supabaseAdmin: db },
+  });
+  for (const [token, expected] of [
+    ["", 401],
+    ["expired", 401],
+    ["reader", 403],
+    ["missing", 403],
+    ["offline", 503],
+    ["editor", 200],
+  ]) {
+    const headers = token ? { Authorization: "Bearer " + token } : {};
+    assert.equal(
+      await adminStatus(new Request("https://example.invalid", { headers })),
+      expected,
+    );
+  }
+});
 const now = Date.parse("2027-01-01T07:00:00Z");
 const make = (id = 1, extra = {}) =>
   core.release(

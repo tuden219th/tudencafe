@@ -8,6 +8,7 @@ export default function CmsAdminGuard({
   children: React.ReactNode;
 }) {
   const [state, set] = useState("loading");
+  const [email, setEmail] = useState("");
   useEffect(() => {
     let live = true;
     let current = "";
@@ -19,26 +20,35 @@ export default function CmsAdminGuard({
     }
     async function check() {
       const {
-        data: { user },
+        data: { session },
         error,
-      } = await supabase.auth.getUser();
+      } = await supabase.auth.getSession();
       if (!live) return;
       if (error?.name === "AuthRetryableFetchError") {
         set("offline");
         return;
       }
-      if (!user) {
+      if (!session) {
         login();
         return;
       }
-      current = user.id;
-      const { data, error: dbError } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (live)
-        set(dbError ? "offline" : data?.role === "admin" ? "ok" : "denied");
+      current = session.user.id;
+      setEmail(session.user.email ?? "");
+      const response = await fetch("/api/admin/session", {
+        headers: { Authorization: "Bearer " + session.access_token },
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!live) return;
+      if (response.status === 401) return login();
+      set(
+        response.status === 200
+          ? "ok"
+          : response.status === 403
+            ? "denied"
+            : "offline",
+      );
     }
     check().catch(() => {
       if (live) set("offline");
@@ -73,7 +83,11 @@ export default function CmsAdminGuard({
         {state !== "loading" && (
           <>
             <p>
-              Thử lại hoặc đăng nhập bằng tài khoản quản trị được cấp quyền.
+              {state === "offline"
+                ? "Chưa thể kiểm tra quyền. Vui lòng thử lại."
+                : "Bạn đang đăng nhập bằng " +
+                  (email || "tài khoản khác") +
+                  ". Hãy chọn đúng tài khoản quản trị."}
             </p>
             <button onClick={() => location.reload()}>Thử lại</button>{" "}
             <a href="/admin/cms/login">Đổi tài khoản</a>
