@@ -12,6 +12,7 @@ export async function GET(req: Request) {
   if (!inTrial(Date.now())) return Response.json({ ended: true }, { headers });
   try {
     const { paused, run } = await update({ action: "run" });
+    console.info("Editorial summary", JSON.stringify({ paused, run }));
     return Response.json({ paused, run }, { headers });
   } catch (e) {
     return Response.json(

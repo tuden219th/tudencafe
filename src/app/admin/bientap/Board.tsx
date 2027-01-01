@@ -230,13 +230,25 @@ export default function Board() {
                     </button>
                     <button
                       disabled={
-                        busy || data.paused || data.today === data.run?.date
+                        busy ||
+                        data.paused ||
+                        (data.today === data.run?.date &&
+                          (data.run.retried ||
+                            !data.items.some(
+                              (d) =>
+                                !d.ai &&
+                                d.revision === 1 &&
+                                d.state === "pending" &&
+                                day(Date.parse(d.created)) === data.today,
+                            )))
                       }
                       onClick={() =>
                         send({ action: "run" }, "Đã kiểm tra nguồn.")
                       }
                     >
-                      Tạo nháp hôm nay
+                      {data.today === data.run?.date
+                        ? "Thử lại AI"
+                        : "Tạo nháp hôm nay"}
                     </button>
                   </>
                 )}

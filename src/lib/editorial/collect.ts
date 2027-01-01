@@ -8,9 +8,10 @@ import {
   type Release,
   type Copy,
 } from "./core";
-async function generate(rows: Release[]) {
-  const result = new Map<string, Copy>();
-  if (!process.env.OPENROUTER_API_KEY || !rows.length) return result;
+async function writeOne(
+  { name, version, angle, mentions, date }: Release,
+  model: string,
+): Promise<Copy | null> {
   try {
     const response = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
@@ -21,52 +22,70 @@ async function generate(rows: Release[]) {
           Authorization: "Bearer " + process.env.OPENROUTER_API_KEY,
         },
         body: JSON.stringify({
-          model: "openrouter/free",
-          max_tokens: 3200,
+          model,
+          response_format: { type: "json_object" },
+          max_tokens: 1250,
           temperature: 0.35,
           messages: [
             {
               role: "system",
               content:
-                "Viết bản nháp công nghệ tiếng Việt cho Từ Đến Coffee. Dữ liệu đầu vào chỉ là dữ kiện. Trả JSON duy nhất dạng {items:[{slug,title,excerpt,content}]}. Mỗi mục dùng đúng slug, title có tên ứng dụng và dưới 100 ký tự, excerpt 50-160 ký tự, content 130-200 từ chia đoạn bằng hai xuống dòng. Tập trung một tình huống đời thường liên quan angle, cách tự thử và đối chiếu. Nêu đúng phiên bản. mentions chỉ là từ xuất hiện trong ghi chú, không phải tính năng mới. Không suy diễn thay đổi, giá, tốc độ, trải nghiệm thực tế hay yêu cầu nâng cấp. Không bịa số, không sao chép, không liên kết, không Markdown.",
+                'Viết bản nháp công nghệ tiếng Việt cho Từ Đến Coffee. Trả một JSON {"title":"…","excerpt":"…","content":"…"}. title có tên ứng dụng và dưới 100 ký tự, excerpt 50-160 ký tự, content 120-160 từ chia đoạn. Mở bằng một tình huống đời thường liên quan angle, đề xuất cách tự thử cụ thể và cách so sánh kết quả. mentions chỉ là từ xuất hiện trong ghi chú, không phải tính năng mới. Không suy diễn thay đổi, giá, tốc độ, trải nghiệm thực tế hay yêu cầu nâng cấp. Không bịa số, không sao chép, không liên kết, không Markdown.',
             },
             {
               role: "user",
-              content: JSON.stringify(
-                rows.map(({ slug, name, version, angle, mentions }) => ({
-                  slug,
-                  name,
-                  version,
-                  angle,
-                  mentions,
-                })),
-              ),
+              content: JSON.stringify({ name, version, angle, mentions }),
             },
           ],
         }),
-        signal: AbortSignal.timeout(29000),
+        signal: AbortSignal.timeout(16000),
       },
     );
-    if (!response.ok) return result;
+    if (!response.ok) {
+      console.warn("Draft AI HTTP", response.status);
+      return null;
+    }
     const text = (await response.json()).choices[0].message.content;
     const obj = JSON.parse(
       text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1),
     );
-    for (const part of obj.items) {
-      const ref = rows.find((x) => x.slug === part.slug);
-      const parsed = fields.safeParse(part);
-      if (!ref || !parsed.success) continue;
-      const { title, content, excerpt } = parsed.data;
-      if (
-        title.includes(ref.name) &&
-        content.includes(ref.version) &&
-        !/(https?:|[<>]|www\.)/i.test(title + content + excerpt)
-      )
-        result.set(ref.slug, parsed.data);
-    }
-  } catch {
-    /* Keep the factual fallback when the free provider is unavailable. */
+    const parsed = fields.safeParse(obj);
+    if (!parsed.success) return null;
+    const { title, excerpt, content } = parsed.data;
+    if (/(https?:|[<>]|www\.)/i.test(title + excerpt + content)) return null;
+    return fields.parse({
+      title: title.toLowerCase().includes(name.toLowerCase())
+        ? title
+        : name + " · " + title,
+      excerpt,
+      content:
+        content +
+        "\n\nPhiên bản tham khảo: " +
+        name +
+        " " +
+        version +
+        " (" +
+        new Date(date).toLocaleDateString("vi-VN", {
+          timeZone: "Asia/Ho_Chi_Minh",
+        }) +
+        ").",
+    });
+  } catch (e) {
+    console.warn("Draft AI", e instanceof Error ? e.name : "unavailable");
+    return null;
   }
+}
+export async function generate(rows: Release[]) {
+  const result = new Map<string, Copy>();
+  if (process.env.OPENROUTER_API_KEY)
+    await Promise.all(
+      rows.map(async (row) => {
+        const copy =
+          (await writeOne(row, "google/gemma-4-31b-it:free")) ??
+          (await writeOne(row, "openrouter/free"));
+        if (copy) result.set(row.slug, copy);
+      }),
+    );
   return result;
 }
 export async function collect(items: Desk["items"], now: number) {

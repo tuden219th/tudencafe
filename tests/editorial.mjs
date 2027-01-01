@@ -1,53 +1,153 @@
-import assert from "node:assert/strict"
-import test from "node:test"
-import {readFileSync} from "node:fs"
-import ts from "typescript"
-import {z} from "zod"
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+import { z } from "zod";
 
 // Compile only the units under test. Never load the production Supabase client.
-function unit(name,dependencies={}){
- const src=readFileSync(new URL("../src/lib/editorial/"+name+".ts",import.meta.url),"utf8")
- const out={}
- const code=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText
- new Function("exports","require",code)(out,key=>{if(key==="zod")return {z};assert.ok(key in dependencies);return dependencies[key]})
- return out
+function unit(name, dependencies = {}) {
+  const src = readFileSync(
+    new URL("../src/lib/editorial/" + name + ".ts", import.meta.url),
+    "utf8",
+  );
+  const out = {};
+  const code = ts.transpileModule(src, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  }).outputText;
+  new Function("exports", "require", code)(out, (key) => {
+    if (key === "zod") return { z };
+    assert.ok(key in dependencies);
+    return dependencies[key];
+  });
+  return out;
 }
-const core=unit("core")
-const now=Date.parse("2027-01-01T07:00:00Z")
-const make=(id=1,extra={})=>core.release(core.sources[0],{id,tag_name:"v2.0",published_at:"2026-12-30T11:00:00Z",draft:false,prerelease:false,...extra},now)
-test("30 Vietnam calendar days",()=>{
- for(const [time,ok] of [["2026-12-31T16:59:59Z",false],["2026-12-31T17:00:00Z",true],["2027-01-30T16:59:59Z",true],["2027-01-30T17:00:00Z",false]])assert.equal(core.inTrial(Date.parse(time)),ok)
-})
-test("only recent stable releases, max three and no repeats",()=>{
- for(const extra of [{draft:true},{prerelease:true},{published_at:"2026-12-20T00:00:00Z"},{published_at:"2027-01-02T00:00:00Z"},{tag_name:"../bad"}])assert.equal(make(1,extra),null)
- assert.deepEqual(core.pick([1,2,2,3,4,5].map(n=>make(n)),[make(1)]),[make(2),make(3),make(4)])
- assert.equal(core.fields.safeParse(core.baseline(make())).success,true)
-})
-test("pause, daily dedup, save, skip, restore, explicit approval and single publication",async t=>{
- t.mock.method(Date,"now",()=>now)
- const files=new Map(),posts=[]
- const bucket={
- list:async(_,opts)=>({data:[...files.keys()].filter(k=>k===opts.search).map(name=>({name}))}),
- upload:async(k,v,opts)=>{if(files.has(k)&&!opts.upsert)return {error:true};files.set(k,v);return {}},
- remove:async([k])=>files.delete(k),
- download:async k=>({data:files.has(k)?new Blob([files.get(k)]):null})
- }
- const db={storage:{from:()=>bucket,getBucket:async()=>({data:{public:false}})},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:posts[0]})})}),insert:async p=>{posts.push(p);return {}}})}
- let runs=0
- const draft={...make(),...core.baseline(make()),revision:1,state:"pending"}
- const {update,command}=unit("desk",{"./core":core,"@/lib/supabase/admin":{supabaseAdmin:db},"./collect":{collect:async()=>{runs++;return {checked:2,drafts:[draft]}}}})
- await update({action:"pause",paused:true});await update({action:"run"});assert.equal(runs,0)
- await update({action:"pause",paused:false});await update({action:"run"});await update({action:"run"});assert.equal(runs,1)
- const copy={...core.baseline(make()),title:"Bài thử đã qua chỉnh sửa"}
- const obj={slug:draft.slug,copy}
- await update({...obj,action:"save",revision:1})
- await assert.rejects(update({...obj,action:"skip",revision:1}))
- await update({...obj,action:"skip",revision:2})
- await update({...obj,action:"restore",revision:3})
- const approve={...obj,action:"publish",revision:4}
- assert.equal(command.safeParse(approve).success,false)
- assert.equal(posts.length,0)
- const valid=command.parse({...approve,confirmed:true})
- await update(valid);await assert.rejects(update(valid))
- assert.equal(posts.length,1);assert.equal(posts[0].title,copy.title);assert.ok(posts[0].content.endsWith(draft.url))
-})
+const core = unit("core");
+const now = Date.parse("2027-01-01T07:00:00Z");
+const make = (id = 1, extra = {}) =>
+  core.release(
+    core.sources[0],
+    {
+      id,
+      tag_name: "v2.0",
+      published_at: "2026-12-30T11:00:00Z",
+      draft: false,
+      prerelease: false,
+      ...extra,
+    },
+    now,
+  );
+test("30 Vietnam calendar days", () => {
+  for (const [time, ok] of [
+    ["2026-12-31T16:59:59Z", false],
+    ["2026-12-31T17:00:00Z", true],
+    ["2027-01-30T16:59:59Z", true],
+    ["2027-01-30T17:00:00Z", false],
+  ])
+    assert.equal(core.inTrial(Date.parse(time)), ok);
+});
+test("only recent stable releases, max three and no repeats", () => {
+  for (const extra of [
+    { draft: true },
+    { prerelease: true },
+    { published_at: "2026-12-20T00:00:00Z" },
+    { published_at: "2027-01-02T00:00:00Z" },
+    { tag_name: "../bad" },
+  ])
+    assert.equal(make(1, extra), null);
+  assert.deepEqual(
+    core.pick(
+      [1, 2, 2, 3, 4, 5].map((n) => make(n)),
+      [make(1)],
+    ),
+    [make(2), make(3), make(4)],
+  );
+  assert.equal(core.fields.safeParse(core.baseline(make())).success, true);
+});
+test("pause, daily dedup, save, skip, restore, explicit approval and single publication", async (t) => {
+  t.mock.method(Date, "now", () => now);
+  const files = new Map(),
+    posts = [];
+  const bucket = {
+    list: async (_, opts) => ({
+      data: [...files.keys()]
+        .filter((k) => k === opts.search)
+        .map((name) => ({ name })),
+    }),
+    upload: async (k, v, opts) => {
+      if (files.has(k) && !opts.upsert) return { error: true };
+      files.set(k, v);
+      return {};
+    },
+    remove: async ([k]) => files.delete(k),
+    download: async (k) => ({
+      data: files.has(k) ? new Blob([files.get(k)]) : null,
+    }),
+  };
+  const db = {
+    storage: {
+      from: () => bucket,
+      getBucket: async () => ({ data: { public: false } }),
+    },
+    from: () => ({
+      select: () => ({
+        eq: () => ({ maybeSingle: async () => ({ data: posts[0] }) }),
+      }),
+      insert: async (p) => {
+        posts.push(p);
+        return {};
+      },
+    }),
+  };
+  let runs = 0;
+  const draft = {
+    ...make(),
+    ...core.baseline(make()),
+    revision: 1,
+    state: "pending",
+    created: new Date(now).toISOString(),
+    ai: false,
+  };
+  let retries = 0;
+  const { update, command } = unit("desk", {
+    "./core": core,
+    "@/lib/supabase/admin": { supabaseAdmin: db },
+    "./collect": {
+      generate: async (rows) => {
+        assert.equal(rows.length, 1);
+        retries++;
+        return new Map();
+      },
+      collect: async () => {
+        runs++;
+        return { checked: 2, drafts: [draft] };
+      },
+    },
+  });
+  await update({ action: "pause", paused: true });
+  await update({ action: "run" });
+  assert.equal(runs, 0);
+  await update({ action: "pause", paused: false });
+  await update({ action: "run" });
+  await update({ action: "run" });
+  assert.equal(runs, 1);
+  const copy = { ...core.baseline(make()), title: "Bài thử đã qua chỉnh sửa" };
+  const obj = { slug: draft.slug, copy };
+  await update({ ...obj, action: "save", revision: 1 });
+  await update({ action: "run" });
+  assert.equal(retries, 1);
+  await assert.rejects(update({ ...obj, action: "skip", revision: 1 }));
+  await update({ ...obj, action: "skip", revision: 2 });
+  await update({ ...obj, action: "restore", revision: 3 });
+  const approve = { ...obj, action: "publish", revision: 4 };
+  assert.equal(command.safeParse(approve).success, false);
+  assert.equal(posts.length, 0);
+  const valid = command.parse({ ...approve, confirmed: true });
+  await update(valid);
+  await assert.rejects(update(valid));
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].title, copy.title);
+  assert.ok(posts[0].content.endsWith(draft.url));
+});

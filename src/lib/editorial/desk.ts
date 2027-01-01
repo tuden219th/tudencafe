@@ -1,6 +1,6 @@
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { article, day, inTrial, fields, type Desk } from "./core";
-import { collect } from "./collect";
+import { collect, generate } from "./collect";
 import { z } from "zod";
 
 const bucket = "tuden-editorial-2027";
@@ -87,7 +87,30 @@ async function edit(desk: Desk, cmd: Command) {
     return;
   }
   if (cmd.action === "run") {
-    if (desk.paused || !inTrial(now) || desk.run?.date === day(now)) return;
+    if (desk.paused || !inTrial(now)) return;
+    if (desk.run?.date === day(now)) {
+      if (desk.run.retried) return;
+      const pending = desk.items.filter(
+        (d) =>
+          !d.ai &&
+          d.state === "pending" &&
+          d.revision === 1 &&
+          day(Date.parse(d.created)) === day(now),
+      );
+      if (!pending.length) return;
+      const copies = await generate(pending);
+      for (const d of pending) {
+        const copy = copies.get(d.slug);
+        if (copy) {
+          Object.assign(d, copy);
+          d.ai = true;
+          d.revision++;
+          desk.run.ai++;
+        }
+      }
+      desk.run.retried = true;
+      return;
+    }
     const { drafts, checked } = await collect(desk.items, now);
     desk.items.unshift(...drafts);
     desk.run = {

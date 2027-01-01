@@ -126,7 +126,13 @@ export type Draft = Release &
   };
 export type Desk = {
   paused: boolean;
-  run?: { date: string; count: number; checked: number; ai: number };
+  run?: {
+    date: string;
+    count: number;
+    checked: number;
+    ai: number;
+    retried?: boolean;
+  };
   items: Draft[];
 };
 export function pick(rows: (Release | null)[], items: Draft[]) {
