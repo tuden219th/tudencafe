@@ -13,6 +13,7 @@ import {
   Cpu,
   Users,
   MapPin,
+  UserRoundCog,
 } from "lucide-react";
 
 type Props = {
@@ -30,6 +31,7 @@ const menu = [
   { icon: Newspaper, title: "Góc đọc & tiện ích", href: "/tintuc" },
   { icon: Users, title: "Về chúng tôi", href: "/about" },
   { icon: MapPin, title: "Liên hệ", href: "/contact" },
+  { icon: UserRoundCog, title: "Đăng nhập quản trị", href: "/admin/cms" },
 ];
 
 export default function Drawer({

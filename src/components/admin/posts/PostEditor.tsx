@@ -1,531 +1,307 @@
 "use client";
-
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { cmsRequest } from "@/app/admin/request";
 import { supabase } from "@/lib/supabase/client";
-
-const categories = [
-  "AI",
-  "Điện thoại",
-  "Máy tính",
-  "Apple",
-  "Android",
-  "Gaming",
-  "Camera",
-  "Internet",
-  "Khoa học",
-  "Windows",
-  "Review",
-  "Xe",
-];
-
-function makeSlug(text: string) {
-  return text
+import s from "@/app/admin/cms.module.css";
+const initial = {
+  id: undefined as string | undefined,
+  updated_at: null as string | null,
+  status: "draft",
+  title: "",
+  slug: "",
+  content: "",
+  excerpt: "",
+  author: "Từ Đến Coffee",
+  category: "Ứng dụng",
+  tags: "",
+  featured: false,
+  cover_image: "",
+  seo_title: "",
+  seo_description: "",
+  seo_keywords: "",
+};
+type Form = typeof initial;
+const slug = (v: string) =>
+  v
     .toLowerCase()
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-}
-
-export default function PostEditor() {
-
-  const [title, setTitle] = useState("");
-  const [slug, setSlug] = useState("");
-  const [excerpt, setExcerpt] = useState("");
-  const [content, setContent] = useState("");
-  const [coverImage, setCoverImage] = useState("");
-  const [category, setCategory] = useState("AI");
-  const [author, setAuthor] = useState("Từ Đến Coffee");
-  const [tags, setTags] = useState("");
-  const [featured, setFeatured] = useState(false);
-
-  const [seoTitle, setSeoTitle] = useState("");
-  const [seoDescription, setSeoDescription] = useState("");
-  const [seoKeywords, setSeoKeywords] = useState("");
-
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
-
-  function handleTitleChange(value: string) {
-    setTitle(value);
-
-    if (!slug || slug === makeSlug(title)) {
-      setSlug(makeSlug(value));
+    .replace(/\p{M}/gu, "")
+    .replaceAll("đ", "d")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+const csv = (v: string) =>
+  v
+    .split(",")
+    .map((t) => t.trim())
+    .filter(Boolean);
+export default function PostEditor({ id }: { id?: string }) {
+  const [form, set] = useState(initial);
+  const [key, identify] = useState("");
+  const [dirty, mark] = useState(false);
+  const [preview, show] = useState(false);
+  const [busy, wait] = useState(false);
+  const [message, say] = useState("");
+  const published = form.status === "published";
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) throw Error("Cần đăng nhập lại.");
+      const storage = "cms-writing-" + user.id + "-" + (id || "new");
+      const data = id
+        ? await cmsRequest<Form>("articles?id=" + encodeURIComponent(id))
+        : initial;
+      if (!active) return;
+      const loaded = {
+        ...initial,
+        ...Object.fromEntries(
+          Object.entries(data)
+            .filter(([k, v]) => v != null || k === "updated_at")
+            .map(([k, v]) => [k, Array.isArray(v) ? v.join(", ") : v]),
+        ),
+      } as Form;
+      set(loaded);
+      identify(storage);
+      try {
+        const backup = JSON.parse(sessionStorage.getItem(storage) || "null");
+        if (
+          backup &&
+          backup.updated_at === loaded.updated_at &&
+          backup.id === loaded.id
+        ) {
+          set(backup);
+          mark(true);
+          say("Đã khôi phục phần chưa lưu trong thẻ này.");
+        }
+      } catch {
+        say("Không thể giữ bản tạm. Hãy lưu lên CMS thường xuyên.");
+      }
+    }
+    load().catch((e) => say(e.message));
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  function change(patch: Partial<Form>) {
+    const next = { ...form, ...patch };
+    set(next);
+    mark(true);
+    say("");
+    try {
+      sessionStorage.setItem(key, JSON.stringify(next));
+    } catch {
+      say("Trình duyệt không lưu được bản tạm. Hãy lưu lên CMS.");
     }
   }
-
-  async function savePost(publish: boolean) {
-    setMessage("");
-
-    if (!title.trim()) {
-      setMessage("Vui lòng nhập tiêu đề.");
+  async function save(publish: boolean) {
+    if (!form.title.trim() || !form.slug) {
+      say("Nhập tiêu đề và đường dẫn bài viết.");
       return;
     }
-
-    if (!slug.trim()) {
-      setMessage("Vui lòng nhập slug.");
+    if (publish && form.content.trim().length < 20) {
+      say("Nội dung cần tối thiểu 20 ký tự để đăng.");
       return;
     }
-
-    if (!content.trim()) {
-      setMessage("Vui lòng nhập nội dung.");
+    if (
+      publish &&
+      !confirm(
+        (published ? "Cập nhật bài đang công khai" : "Đăng bài công khai") +
+          " “" +
+          form.title +
+          "”?",
+      )
+    )
       return;
+    wait(true);
+    try {
+      const result = await cmsRequest<
+        Pick<Form, "id" | "updated_at" | "slug" | "status">
+      >("articles", {
+        ...form,
+        tags: csv(form.tags),
+        seo_keywords: csv(form.seo_keywords),
+        status: publish ? "published" : "draft",
+        confirmed: publish,
+      });
+      set({ ...form, ...result });
+      mark(false);
+      try {
+        sessionStorage.removeItem(key);
+      } catch {}
+      if (!form.id && result.id) {
+        identify(key.slice(0, -3) + result.id);
+        window.history.replaceState(
+          null,
+          "",
+          "/admin/posts/new?id=" + encodeURIComponent(result.id),
+        );
+      }
+      say(publish ? "Đã lưu và đăng bài." : "Đã lưu bản nháp trên CMS.");
+    } catch (e) {
+      say(e instanceof Error ? e.message : "Chưa thể lưu bài.");
+    } finally {
+      wait(false);
     }
-
-    setSaving(true);
-
-    const { error } = await supabase.from("posts").insert({
-      title: title.trim(),
-      slug: slug.trim(),
-      content: content.trim(),
-      excerpt: excerpt.trim() || null,
-      cover_image: coverImage.trim() || null,
-      category,
-      author: author.trim() || "Từ Đến Coffee",
-      tags: tags.trim() || null,
-      featured,
-      status: publish ? "published" : "draft",
-      seo_title: seoTitle.trim() || title.trim(),
-      seo_description: seoDescription.trim() || excerpt.trim() || null,
-      seo_keywords: seoKeywords.trim() || null,
-      published_at: publish
-        ? new Date().toISOString()
-        : null,
-      is_deleted: false,
-    });
-
-    if (error) {
-  console.error("SUPABASE ERROR:", error);
-
-  setMessage(
-    `Lỗi Supabase: ${
-      error.message ||
-      error.details ||
-      error.hint ||
-      JSON.stringify(error)
-    }`
-  );
-
-  setSaving(false);
-  return;
-}
-
-    setMessage(
-      publish
-        ? "✅ Đã đăng bài thành công!"
-        : "✅ Đã lưu bản nháp!"
+  }
+  if (!key)
+    return (
+      <main className={s.wrap}>{message || "Đang mở trình soạn thảo…"}</main>
     );
-
-    setSaving(false);
-
-    // Reset form
-    setTitle("");
-    setSlug("");
-    setExcerpt("");
-    setContent("");
-    setCoverImage("");
-    setCategory("AI");
-    setAuthor("Từ Đến Coffee");
-    setTags("");
-    setFeatured(false);
-    setSeoTitle("");
-    setSeoDescription("");
-    setSeoKeywords("");
-  }
-
   return (
-    <div className="mt-8 max-w-5xl">
-      <div className="rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-sm">
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-[#202124]">
-            Tạo bài viết
-          </h2>
-
-          <p className="mt-1 text-sm text-[#777]">
-            Viết và xuất bản bài viết cho Từ Đến Công nghệ.
-          </p>
-        </div>
-
-        <div className="space-y-6">
-          {/* Title */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-[#333]">
-              Tiêu đề *
-            </label>
-
+    <main className={s.wrap}>
+      <div className={s.flex}>
+        <h1>
+          {published
+            ? "Sửa bài đã đăng"
+            : form.id
+              ? "Viết tiếp"
+              : "Viết bài mới"}
+        </h1>
+        <button onClick={() => show(!preview)}>
+          {preview ? "Soạn thảo" : "Xem trước"}
+        </button>
+      </div>
+      <p>
+        {form.content.trim().split(/\s+/).filter(Boolean).length} từ ·{" "}
+        {dirty ? "Chưa lưu lên CMS" : form.id ? "Đã lưu" : "Bản mới"}
+      </p>
+      {preview ? (
+        <article className={s.preview}>
+          <small>
+            {form.category} · {form.author}
+          </small>
+          <h1>{form.title || "Chưa có tiêu đề"}</h1>
+          <strong>{form.excerpt}</strong>
+          <p>{form.content}</p>
+        </article>
+      ) : (
+        <fieldset disabled={busy}>
+          <label>
+            Tiêu đề
             <input
-              value={title}
-              onChange={(e) => handleTitleChange(e.target.value)}
-              placeholder="Ví dụ: OpenAI ra mắt thế hệ AI mới..."
-              className="
-                w-full
-                rounded-xl
-                border
-                border-[#ddd]
-                px-4
-                py-3
-                text-base
-                outline-none
-                transition
-                focus:border-[#294A3A]
-              "
+              value={form.title}
+              maxLength={200}
+              onChange={(e) =>
+                change({
+                  title: e.target.value,
+                  slug:
+                    !published && (!form.slug || form.slug === slug(form.title))
+                      ? slug(e.target.value)
+                      : form.slug,
+                })
+              }
             />
-          </div>
-
-          {/* Slug */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-[#333]">
-              Slug *
-            </label>
-
-            <input
-              value={slug}
-              onChange={(e) => setSlug(makeSlug(e.target.value))}
-              placeholder="openai-ra-mat-the-he-ai-moi"
-              className="
-                w-full
-                rounded-xl
-                border
-                border-[#ddd]
-                px-4
-                py-3
-                text-sm
-                outline-none
-                transition
-                focus:border-[#294A3A]
-              "
-            />
-
-            <p className="mt-1 text-xs text-[#999]">
-              URL: /congnghe/{slug || "..."}
-            </p>
-          </div>
-
-          {/* Category + Author */}
-          <div className="grid gap-5 md:grid-cols-2">
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-[#333]">
-                Chuyên mục
-              </label>
-
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-[#ddd]
-                  bg-white
-                  px-4
-                  py-3
-                  outline-none
-                "
-              >
-                {categories.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-[#333]">
-                Tác giả
-              </label>
-
-              <input
-                value={author}
-                onChange={(e) => setAuthor(e.target.value)}
-                className="
-                  w-full
-                  rounded-xl
-                  border
-                  border-[#ddd]
-                  px-4
-                  py-3
-                  outline-none
-                "
-              />
-            </div>
-          </div>
-
-          {/* Cover */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-[#333]">
-              Ảnh đại diện
-            </label>
-
-            <input
-              value={coverImage}
-              onChange={(e) => setCoverImage(e.target.value)}
-              placeholder="https://images.unsplash.com/..."
-              className="
-                w-full
-                rounded-xl
-                border
-                border-[#ddd]
-                px-4
-                py-3
-                text-sm
-                outline-none
-                focus:border-[#294A3A]
-              "
-            />
-
-            {coverImage && (
-              <div className="mt-3 overflow-hidden rounded-xl border">
-                <img
-                  src={coverImage}
-                  alt="Preview"
-                  className="max-h-72 w-full object-cover"
-                />
-              </div>
-            )}
-          </div>
-
-          {/* Excerpt */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-[#333]">
-              Tóm tắt
-            </label>
-
-            <textarea
-              value={excerpt}
-              onChange={(e) => setExcerpt(e.target.value)}
-              rows={3}
-              placeholder="Một vài câu giới thiệu ngắn về bài viết..."
-              className="
-                w-full
-                resize-y
-                rounded-xl
-                border
-                border-[#ddd]
-                px-4
-                py-3
-                outline-none
-                focus:border-[#294A3A]
-              "
-            />
-          </div>
-
-          {/* Content */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-[#333]">
-              Nội dung *
-            </label>
-
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              rows={18}
-              placeholder="Viết nội dung bài viết ở đây..."
-              className="
-                w-full
-                resize-y
-                rounded-xl
-                border
-                border-[#ddd]
-                px-4
-                py-3
-                font-mono
-                text-sm
-                leading-6
-                outline-none
-                focus:border-[#294A3A]
-              "
-            />
-
-            <p className="mt-1 text-xs text-[#999]">
-              Bản đầu tiên dùng văn bản thuần. Sau này ta sẽ nâng cấp
-              thành editor có định dạng.
-            </p>
-          </div>
-
-          {/* Tags */}
-          <div>
-            <label className="mb-2 block text-sm font-semibold text-[#333]">
-              Tags
-            </label>
-
-            <input
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-              placeholder="AI, OpenAI, ChatGPT"
-              className="
-                w-full
-                rounded-xl
-                border
-                border-[#ddd]
-                px-4
-                py-3
-                outline-none
-                focus:border-[#294A3A]
-              "
-            />
-          </div>
-
-          {/* SEO */}
-          <div className="rounded-xl bg-[#f7f8fa] p-5">
-            <h3 className="font-bold text-[#333]">
-              SEO
-            </h3>
-
-            <div className="mt-5 space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-[#555]">
-                  SEO Title
-                </label>
-
-                <input
-                  value={seoTitle}
-                  onChange={(e) => setSeoTitle(e.target.value)}
-                  placeholder="Để trống sẽ dùng tiêu đề bài viết"
-                  className="
-                    w-full
-                    rounded-xl
-                    border
-                    border-[#ddd]
-                    bg-white
-                    px-4
-                    py-3
-                    outline-none
-                  "
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-[#555]">
-                  SEO Description
-                </label>
-
-                <textarea
-                  value={seoDescription}
-                  onChange={(e) =>
-                    setSeoDescription(e.target.value)
-                  }
-                  rows={3}
-                  placeholder="Mô tả dành cho Google..."
-                  className="
-                    w-full
-                    rounded-xl
-                    border
-                    border-[#ddd]
-                    bg-white
-                    px-4
-                    py-3
-                    outline-none
-                  "
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-[#555]">
-                  SEO Keywords
-                </label>
-
-                <input
-                  value={seoKeywords}
-                  onChange={(e) =>
-                    setSeoKeywords(e.target.value)
-                  }
-                  placeholder="AI, OpenAI, ChatGPT..."
-                  className="
-                    w-full
-                    rounded-xl
-                    border
-                    border-[#ddd]
-                    bg-white
-                    px-4
-                    py-3
-                    outline-none
-                  "
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Featured */}
-          <label className="flex cursor-pointer items-center gap-3">
-            <input
-              type="checkbox"
-              checked={featured}
-              onChange={(e) => setFeatured(e.target.checked)}
-              className="h-4 w-4"
-            />
-
-            <span className="text-sm font-medium text-[#444]">
-              Đưa bài viết lên vị trí nổi bật
-            </span>
           </label>
-
-          {/* Message */}
-          {message && (
-            <div
-              className="
-                rounded-xl
-                bg-[#f5f6f7]
-                px-4
-                py-3
-                text-sm
-                text-[#444]
-              "
-            >
-              {message}
-            </div>
+          <label>
+            Chuyên mục
+            <input
+              value={form.category}
+              list="topics"
+              onChange={(e) => change({ category: e.target.value })}
+            />
+            <datalist id="topics">
+              {[
+                "AI",
+                "Ứng dụng",
+                "Điện thoại",
+                "Máy tính",
+                "Apple",
+                "Android",
+                "Gaming",
+                "Camera",
+                "Internet",
+                "Khoa học",
+                "Windows",
+                "Review",
+                "Xe",
+              ].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </datalist>
+          </label>
+          <label>
+            Mô tả ngắn
+            <textarea
+              rows={2}
+              maxLength={500}
+              value={form.excerpt}
+              onChange={(e) => change({ excerpt: e.target.value })}
+            />
+          </label>
+          <label>
+            Nội dung
+            <textarea
+              rows={12}
+              value={form.content}
+              onChange={(e) => change({ content: e.target.value })}
+            />
+          </label>
+          <details>
+            <summary>Tùy chọn · đường dẫn, ảnh bìa và SEO</summary>
+            <label>
+              Đường dẫn /congnghe/
+              <input
+                disabled={published}
+                value={form.slug}
+                onChange={(e) => change({ slug: e.target.value })}
+              />
+            </label>
+            {(
+              [
+                ["author", "Tác giả"],
+                [
+                  "cover_image",
+                  "Ảnh bìa (/images/, images.unsplash.com hoặc picsum.photos)",
+                ],
+                ["tags", "Thẻ, cách nhau bằng dấu phẩy"],
+                ["seo_title", "Tiêu đề SEO"],
+                ["seo_description", "Mô tả SEO"],
+                ["seo_keywords", "Từ khóa SEO, cách nhau bằng dấu phẩy"],
+              ] as const
+            ).map(([name, label]) => (
+              <label key={name}>
+                {label}
+                <input
+                  value={form[name]}
+                  onChange={(e) => change({ [name]: e.target.value })}
+                />
+              </label>
+            ))}
+            <label>
+              <input
+                type="checkbox"
+                checked={form.featured}
+                onChange={(e) => change({ featured: e.target.checked })}
+              />{" "}
+              Bài nổi bật
+            </label>
+          </details>
+        </fieldset>
+      )}
+      <div className={s.actions}>
+        <div role="status">
+          {message}{" "}
+          {published && <a href={"/congnghe/" + form.slug}>Xem bài ↗</a>}
+        </div>
+        <div className={s.flex}>
+          <Link href="/admin/cms">Danh sách</Link>
+          {!published && (
+            <button disabled={busy} onClick={() => save(false)}>
+              Lưu nháp
+            </button>
           )}
-
-          {/* Actions */}
-          <div className="flex flex-col gap-3 border-t pt-6 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => savePost(false)}
-              className="
-                rounded-xl
-                border
-                border-[#ddd]
-                px-6
-                py-3
-                text-sm
-                font-semibold
-                text-[#444]
-                transition
-                hover:bg-[#f5f6f7]
-                disabled:cursor-not-allowed
-                disabled:opacity-50
-              "
-            >
-              {saving ? "Đang lưu..." : "Lưu nháp"}
-            </button>
-
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => savePost(true)}
-              className="
-                rounded-xl
-                bg-[#294A3A]
-                px-6
-                py-3
-                text-sm
-                font-semibold
-                text-white
-                transition
-                hover:opacity-90
-                disabled:cursor-not-allowed
-                disabled:opacity-50
-              "
-            >
-              {saving ? "Đang đăng..." : "Đăng bài"}
-            </button>
-          </div>
+          <button
+            className={s.primary}
+            disabled={busy}
+            onClick={() => save(true)}
+          >
+            {busy ? "Đang lưu…" : published ? "Cập nhật bài" : "Đăng bài"}
+          </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -18,6 +18,21 @@
 .bar > :first-child {
   margin-right: auto;
 }
+.bar input[type="search"] {
+  flex: 1;
+  min-width: min(100%, 240px);
+  font-size: 16px;
+  border: 1px solid #c5d6cb;
+  border-radius: 14px;
+  padding: 12px;
+  background: white;
+}
+.bar:has(input[type="search"]) {
+  margin-bottom: 14px;
+}
+.desk article {
+  overflow-wrap: anywhere;
+}
 .desk h1 {
   font-size: clamp(26px, 5vw, 42px);
   margin-top: 24px;

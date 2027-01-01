@@ -138,6 +138,7 @@ export default function Feed({
             Từ Đến
           </Link>
           <h1>Công nghệ</h1>
+          <Link className={s.manage} href="/admin/cms">Quản trị</Link>
           <Link className={s.back} href="/">
             <ArrowLeft size={16} /> Trang chủ
           </Link>
@@ -229,7 +230,7 @@ export default function Feed({
           </div>
         </div>
         <footer className={s.foot}>
-          Từ Đến Coffee · 219 Tô Hiệu, Hà Nội<a href="#">Về đầu trang ↑</a>
+          Từ Đến Coffee · 219 Tô Hiệu, Hà Nội<Link href="/admin/cms">Đăng nhập quản trị</Link><a href="#">Về đầu trang ↑</a>
         </footer>
       </div>
     </main>

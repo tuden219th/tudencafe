@@ -25,7 +25,26 @@ function Editor({
   const [excerpt, setExcerpt] = useState(item.excerpt);
   const [content, setContent] = useState(item.content);
   const [confirmed, check] = useState(false);
+  const dirty =
+    title !== item.title ||
+    excerpt !== item.excerpt ||
+    content !== item.content;
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   function submit(action: string) {
+    if (
+      action === "skip" &&
+      dirty &&
+      !confirm("Bỏ qua bài và bỏ các chỉnh sửa chưa lưu?")
+    )
+      return;
     if (
       action === "publish" &&
       !window.confirm("Đăng công khai bài “" + title + "” lên trang Công nghệ?")
@@ -59,8 +78,8 @@ function Editor({
           {date(day(Date.parse(item.created)))}
         </span>
       </div>
-      <h2>{item.title}</h2>
-      <p>{item.excerpt}</p>
+      <h2>{title}</h2>
+      <p>{excerpt}</p>
       <a href={item.url} target="_blank" rel="noopener noreferrer">
         Nguồn phát hành ngày {date(day(Date.parse(item.date)))} ↗
       </a>
@@ -72,7 +91,7 @@ function Editor({
         </button>
       ) : (
         <details>
-          <summary>Đọc, chỉnh sửa và duyệt</summary>
+          <summary>Đọc, chỉnh sửa và duyệt {dirty ? "· Chưa lưu" : ""}</summary>
           <fieldset
             disabled={busy}
             onChange={(e) => {
@@ -109,6 +128,17 @@ function Editor({
                 onChange={(e) => setContent(e.target.value)}
               />
             </label>
+            <details>
+              <summary>
+                Xem trước · {content.trim().split(/\s+/).filter(Boolean).length}{" "}
+                từ
+              </summary>
+              <h2>{title}</h2>
+              <strong>{excerpt}</strong>
+              <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                {content}
+              </p>
+            </details>
             <p>
               Đường dẫn nguồn được thêm tự động cuối bài. Kiểm tra phiên bản,
               ngày công bố, quyền sử dụng và từng nhận định trước khi đăng.
@@ -143,6 +173,14 @@ export default function Board() {
   const [busy, setBusy] = useState(false);
   const [status, show] = useState("");
   const [tab, choose] = useState<Draft["state"]>("pending");
+  const [query, search] = useState("");
+  const [onlyAI, filter] = useState(false);
+  const visible = (d: Draft) =>
+    d.state === tab &&
+    (!onlyAI || d.ai) &&
+    (d.title + " " + d.name + " " + d.version)
+      .toLowerCase()
+      .includes(query.trim().toLowerCase());
   const running = useRef(false);
   const send: Send = useCallback(async (command?: object, message = "") => {
     if (running.current) return;
@@ -282,6 +320,18 @@ export default function Board() {
               </details>
             </div>
             <div className={s.bar}>
+              <input
+                type="search"
+                aria-label="Tìm bản nháp"
+                placeholder="Tên ứng dụng, tiêu đề, phiên bản…"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+              <button aria-pressed={onlyAI} onClick={() => filter(!onlyAI)}>
+                Chỉ bài AI
+              </button>
+            </div>
+            <div className={s.bar}>
               {(Object.keys(tabs) as Draft["state"][]).map((t) => (
                 <button
                   key={t}
@@ -298,12 +348,24 @@ export default function Board() {
           {status}
         </div>
         {data?.items.map((d) => (
-          <div key={d.slug + "-" + d.revision} hidden={d.state !== tab}>
+          <div key={d.slug + "-" + d.revision} hidden={!visible(d)}>
             <Editor item={d} send={send} busy={busy} />
           </div>
         ))}
-        {data && !data.items.some((d) => d.state === tab) && (
-          <p>Chưa có bài trong mục này.</p>
+        {data && !data.items.some(visible) && (
+          <p>
+            Chưa có bài phù hợp.{" "}
+            {(query || onlyAI) && (
+              <button
+                onClick={() => {
+                  search("");
+                  filter(false);
+                }}
+              >
+                Xóa bộ lọc
+              </button>
+            )}
+          </p>
         )}
       </div>
     </main>

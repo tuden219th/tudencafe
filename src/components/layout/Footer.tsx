@@ -265,7 +265,8 @@ export default function Footer() {
         "
       >
 
-        © 2026 Từ Đến Coffee.
+        <a href="/admin/cms" style={{display:"block",padding:"12px",textDecoration:"underline"}}>Đăng nhập quản trị</a>
+        © 2027 Từ Đến Coffee.
         All rights reserved.
 
       </div>

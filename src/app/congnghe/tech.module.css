@@ -43,8 +43,12 @@
   border-left: 1px solid #bccac5;
   padding-left: 22px;
 }
-.back {
+.manage {
   margin-left: auto;
+  color: #9f451d;
+  font-size: 13px;
+}
+.back {
   font-size: 13px;
 }
 .saved,
@@ -606,6 +610,9 @@
   .back {
     display: none;
   }
+  .head {flex-wrap:wrap}
+  .manage {font-size:12px}
+  .manage + .back + .saved {margin-left:0}
   .saved {
     margin-left: auto;
     font-size: 12px;

@@ -24,6 +24,7 @@ export default function NewsLayout({
       <footer className={s.footer}>
         <b>Từ Đến Coffee</b>
         <span>219 Tô Hiệu, Hà Nội</span>
+        <Link href="/admin/cms">Đăng nhập quản trị</Link>
         <a href="tel:0981815219">Góp ý, đính chính · 0981 815 219</a>
       </footer>
     </div>

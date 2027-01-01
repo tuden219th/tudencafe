@@ -1,93 +1,127 @@
+"use client";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import CmsAdminGuard from "@/components/auth/CmsAdminGuard";
-
-export default function CmsAdminPage() {
+import { PenLine, ClipboardCheck, Files } from "lucide-react";
+import { cmsRequest } from "../request";
+import s from "../cms.module.css";
+type Row = {
+  id: string;
+  slug: string;
+  title: string;
+  status: string;
+  category: string;
+  updated_at: string;
+};
+export default function Dashboard() {
+  const [rows, set] = useState<Row[]>();
+  const [error, say] = useState("");
+  const [pending, count] = useState<number | null>();
+  const [query, search] = useState("");
+  const [filter, choose] = useState("");
+  useEffect(() => {
+    cmsRequest<Row[]>("articles")
+      .then(set)
+      .catch((e) => say(e.message));
+    cmsRequest<{ items: { state: string }[] }>("editorial")
+      .then((d) => count(d.items.filter((x) => x.state === "pending").length))
+      .catch(() => count(null));
+  }, []);
+  const norm = (v: string) =>
+    v
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .replaceAll("đ", "d")
+      .trim();
+  const list = rows?.filter(
+    (p) =>
+      (!filter || filter === p.status) &&
+      norm(p.title + " " + p.category).includes(norm(query)),
+  );
   return (
-    <CmsAdminGuard>
-      <main className="min-h-screen bg-[#f7f8fa] p-10">
-        <div className="flex items-start justify-between gap-6">
-          <div>
-            <h1 className="text-3xl font-bold text-[#202124]">
-              Từ Đến CMS Dashboard
-            </h1>
-
-            <p className="mt-2 text-gray-500">
-              <Link href="/admin/bientap" className="underline">Duyệt bài công nghệ →</Link><br/>
-              <Link href="/admin/xuhuong" className="underline">Xu hướng tìm kiếm Việt Nam →</Link>
-            </p>
-          </div>
-
-          <Link
-            href="/admin/posts/new"
-            className="
-              rounded-xl
-              bg-[#294A3A]
-              px-5
-              py-3
-              text-sm
-              font-semibold
-              text-white
-              transition
-              hover:opacity-90
-            "
-          >
-            + Tạo bài viết
-          </Link>
-        </div>
-
-        {/* Dashboard statistics */}
-        <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-          <div className="rounded-xl border bg-white p-6">
-            <h2 className="text-sm text-gray-500">
-              Bài viết
-            </h2>
-
-            <p className="mt-3 text-3xl font-bold">
-              0
-            </p>
-          </div>
-
-          <div className="rounded-xl border bg-white p-6">
-            <h2 className="text-sm text-gray-500">
-              Bản nháp
-            </h2>
-
-            <p className="mt-3 text-3xl font-bold">
-              0
-            </p>
-          </div>
-
-          <div className="rounded-xl border bg-white p-6">
-            <h2 className="text-sm text-gray-500">
-              Đã xuất bản
-            </h2>
-
-            <p className="mt-3 text-3xl font-bold">
-              0
-            </p>
-          </div>
-        </div>
-
-        {/* Recent posts */}
-        <div className="mt-10 rounded-xl border bg-white p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold text-[#202124]">
-              Bài viết gần đây
-            </h2>
-
-            <Link
-              href="/admin/posts/new"
-              className="text-sm font-medium text-[#294A3A] hover:underline"
-            >
-              + Tạo bài viết
+    <main className={s.wrap}>
+      <h1>Bàn biên tập</h1>
+      <p>Chuyên mục Công nghệ · Từ Đến Coffee</p>
+      <div className={s.tiles}>
+        <Link href="/admin/posts/new">
+          <PenLine />
+          Viết bài mới<small>Soạn và xem trước →</small>
+        </Link>
+        <Link href="/admin/bientap">
+          <ClipboardCheck />
+          Duyệt bài tự động
+          <small>
+            {pending === null
+              ? "Mở danh sách"
+              : pending === undefined
+                ? "Đang cập nhật…"
+                : pending + " bài chờ duyệt"}{" "}
+            →
+          </small>
+        </Link>
+        <button
+          onClick={() => {
+            choose("draft");
+            search("");
+          }}
+        >
+          <Files />
+          Viết tiếp
+          <small>
+            {rows
+              ? rows.filter((x) => x.status === "draft").length + " bản nháp"
+              : "Xem nháp"}{" "}
+            ↓
+          </small>
+        </button>
+      </div>
+      <h2>Bài viết trong CMS</h2>
+      <div className={s.flex}>
+        <input
+          aria-label="Tìm bài"
+          type="search"
+          placeholder="Tìm tiêu đề, chuyên mục…"
+          value={query}
+          onChange={(e) => search(e.target.value)}
+        />
+        <select
+          aria-label="Trạng thái"
+          value={filter}
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="">Tất cả ({rows?.length ?? "…"})</option>
+          <option value="draft">Bản nháp</option>
+          <option value="published">Đã đăng</option>
+        </select>
+      </div>
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : !list ? (
+        <p>Đang tải bài…</p>
+      ) : !list.length ? (
+        <p>Không có bài phù hợp.</p>
+      ) : (
+        list.map((p) => (
+          <div className={s.row} key={p.id}>
+            <Link href={"/admin/posts/new?id=" + encodeURIComponent(p.id)}>
+              <small>
+                {p.status === "draft" ? "BẢN NHÁP" : "ĐÃ ĐĂNG"} · {p.category}{" "}
+                {p.updated_at &&
+                  "· " + new Date(p.updated_at).toLocaleDateString("vi-VN")}
+              </small>
+              <strong>{p.title}</strong>
             </Link>
+            <div className={s.flex}>
+              <Link href={"/admin/posts/new?id=" + encodeURIComponent(p.id)}>
+                {p.status === "draft" ? "Viết tiếp" : "Sửa"}
+              </Link>
+              {p.status === "published" && (
+                <Link href={"/congnghe/" + p.slug}>Xem ↗</Link>
+              )}
+            </div>
           </div>
-
-          <div className="mt-5 text-gray-500">
-            Chưa có bài viết
-          </div>
-        </div>
-      </main>
-    </CmsAdminGuard>
+        ))
+      )}
+    </main>
   );
 }
