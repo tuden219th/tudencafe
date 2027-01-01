@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import {coverArt} from "../covers";
+import {Art} from "../Art";
+import Link from "next/link";
 
 type PageProps = {
   params: Promise<{
@@ -80,7 +83,7 @@ export async function generateMetadata({
       images: [
         {
           url:
-            post.cover_image ||
+            (!coverArt(post.cover_image) && post.cover_image) ||
             "https://tudencafe.com/og-image.jpg",
 
           width:1200,
@@ -102,7 +105,7 @@ export async function generateMetadata({
         post.excerpt,
 
       images:[
-        post.cover_image ||
+        (!coverArt(post.cover_image) && post.cover_image) ||
         "https://tudencafe.com/og-image.jpg"
       ],
     },
@@ -144,7 +147,7 @@ export default async function ArticlePage({
 
 
     image:[
-      post.cover_image
+      (!coverArt(post.cover_image) && post.cover_image) || "https://tudencafe.com/og-image.jpg"
     ],
 
 
@@ -211,7 +214,12 @@ export default async function ArticlePage({
       >
 
 
-        {post.cover_image && (
+        <Link href="/congnghe" style={{display:"inline-block",marginBottom:20}}>← Công nghệ</Link>
+        {coverArt(post.cover_image) ? (
+          <div style={{aspectRatio:"2.1",marginBottom:24,borderRadius:18,overflow:"hidden"}}>
+            <Art art={coverArt(post.cover_image)!} />
+          </div>
+        ) : post.cover_image && (
 
           <div
             className="

@@ -1,5 +1,6 @@
 import { articles, iso } from "@/lib/blog/news";
 import { events } from "@/lib/dates";
+import { stories } from "./congnghe/stories";
 import {places} from "@/lib/weather/places";
 import type { MetadataRoute } from "next";
 
@@ -7,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return [
+    ...stories.map(({slug}) => ({url:"https://tudencafe.com/congnghe/doc/"+slug})),
     {url:"https://tudencafe.com/ty-gia",changeFrequency:"daily"},
     {url:"https://tudencafe.com/tinh-lai-suat"},
     ...places.map(p=>({url:"https://tudencafe.com/thoi-tiet/"+p.slug,changeFrequency:"hourly" as const})),
