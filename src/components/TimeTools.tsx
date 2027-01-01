@@ -32,15 +32,31 @@ export function Featured({ id }: { id?: string }) {
     events.find((e) => e.id === id) ||
     events.find((e) => !now || momentVN(e.date) > now);
   const passed = active && now && now >= momentVN(active.date);
+  const celebrating =
+    (!id || id === "nam-moi-2027") && now !== null &&
+    now >= momentVN("2027-01-01") && now < momentVN("2027-01-04");
+  const tet = events.find((event) => event.id === "tet-2027");
   return (
     <div className={s.feature}>
-      {active && (
+      {celebrating && tet ? (
+        <div className={`${s.night} ${s.celebration}`}>
+          <div>
+            <small>✦ TỪ ĐẾN COFFEE ✦</small>
+            <h2>Chào 2027!</h2>
+            <p>Chúc bạn một năm đủ thảnh thơi để ngồi uống cà phê với những người mình thương.</p>
+          </div>
+          <div>
+            <Link href={"/dem-nguoc/" + tet.id}>Còn bao lâu đến {tet.name}? →</Link>
+            <Digits date={tet.date} now={now} />
+          </div>
+        </div>
+      ) : active && (
         <div className={s.night}>
           <div>
             <small>GIỜ VIỆT NAM · UTC+7</small>
             <h2>
               <Link href={"/dem-nguoc/" + active.id}>
-                {active.name} {id ? "" : "↗"}
+                {active.id === "nam-moi-2027" && !passed ? "Cùng đón 2027" : active.name} {id ? "" : "↗"}
               </Link>
             </h2>
             <time dateTime={active.date}>
@@ -61,7 +77,7 @@ export function Featured({ id }: { id?: string }) {
         <Link href="/lich-am">Lịch âm hôm nay →</Link>
         <Link href="/lich-xem-tv">VTV3 · Xem và hẹn giờ →</Link>
         {events
-          .filter((e) => e !== active && (!now || momentVN(e.date) > now))
+          .filter((e) => e !== active && !(celebrating && e === tet) && (!now || momentVN(e.date) > now))
           .map((e) => (
             <Link key={e.id} href={"/dem-nguoc/" + e.id}>
               {e.name} →

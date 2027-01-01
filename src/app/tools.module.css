@@ -158,6 +158,52 @@
 .night time {
   font-size: 14px;
 }
+.celebration > div:first-child {
+  flex: 1 1 280px;
+}
+.celebration > div:last-child {
+  text-align: center;
+}
+.feature .celebration h2 {
+  font: 700 clamp(40px, 5vw, 60px)/1.15 var(--font-logo), cursive;
+  color: #ffe0a5;
+  margin: 6px 0;
+}
+.feature .celebration p {
+  max-width: 420px;
+  margin: 0;
+  color: #fff9eb;
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.feature .celebration a {
+  color: #ffda94;
+  font-size: 14px;
+  font-weight: 600;
+}
+.celebration a:hover { text-decoration: underline; }
+.celebration::after {
+  content: "✧";
+  position: absolute;
+  right: 48%;
+  top: 5%;
+  color: #ffdb94;
+  font-size: 28px;
+  text-shadow: 25px 24px #ffdb9488, -39px 11px #ffdb9455;
+  z-index: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .celebration::after { animation: sparkle 2s ease-in-out 3 alternate; }
+  @keyframes sparkle {
+    from { opacity: .3; transform: scale(.75); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+@media (max-width: 700px) {
+  .celebration > div:last-child { width: 100%; }
+  .celebration::after { right: 17%; }
+}
 .digits {
   font-size: clamp(27px, 4vw, 45px);
   font-weight: 600;
