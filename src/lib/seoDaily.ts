@@ -64,3 +64,53 @@ export function analyze(current: Row[], previous: Row[], pages: Row[]) {
     .slice(0, 6);
   return { rising, opportunities };
 }
+
+const site = "https://tudencafe.com/";
+export async function collect(token: string) {
+  const now = Date.now();
+  const [current, previous] = windowsFor(now);
+  async function query(
+    range: typeof current,
+    dimensions: string[],
+  ): Promise<Row[]> {
+    const res = await fetch(
+      "https://www.googleapis.com/webmasters/v3/sites/" +
+        encodeURIComponent(site) +
+        "/searchAnalytics/query",
+      {
+        method: "POST",
+        cache: "no-store",
+        signal: AbortSignal.timeout(20000),
+        headers: {
+          Authorization: "Bearer " + token,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...range,
+          dimensions,
+          rowLimit: 5000,
+          type: "web",
+          dataState: "final",
+        }),
+      },
+    );
+    if (!res.ok) throw Error("search " + res.status);
+    return (await res.json()).rows ?? [];
+  }
+  const [total, old, terms, prior, pages] = await Promise.all([
+    query(current, []),
+    query(previous, []),
+    query(current, ["query"]),
+    query(previous, ["query"]),
+    query(current, ["query", "page"]),
+  ]);
+  return {
+    at: now,
+    current,
+    previous,
+    total: total[0] ?? null,
+    old: old[0] ?? null,
+    ...analyze(terms, prior, pages),
+  };
+}
+export type Digest = Awaited<ReturnType<typeof collect>>;

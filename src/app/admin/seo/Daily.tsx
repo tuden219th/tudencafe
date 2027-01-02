@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { Digest } from "@/lib/seoStore";
+import type { Digest } from "@/lib/seoDaily";
 import { cmsRequest } from "../request";
 import a from "./report.module.css";
 const fmt = (n: number) =>
   n.toLocaleString("vi-VN", { maximumFractionDigits: 1 });
 const delta = (n: number) => (n > 0 ? "+" : "") + fmt(n);
-export default function Daily() {
-  const [data, set] = useState<Digest>();
+export default function Daily({ preview }: { preview?: Digest }) {
+  const [stored, set] = useState<Digest>();
   const [msg, say] = useState("Đang đọc bản gần nhất…");
   const [busy, wait] = useState(true);
   const [now] = useState(() => Date.now());
@@ -42,16 +42,19 @@ export default function Daily() {
       wait(false);
     }
   }
+  const manual = preview && preview.at > (stored?.at ?? 0);
+  const data = manual ? preview : stored;
   const t = data?.total,
     o = data?.old;
   return (
     <section className={a.box}>
-      <small>SEO HẰNG NGÀY · 07–08 GIỜ HÀ NỘI</small>
+      <small>LỊCH SEO · 07–08 GIỜ HÀ NỘI</small>
       <h2>Từ khóa và bài cần chú ý</h2>
       <button disabled={busy} onClick={refresh}>
-        Cập nhật ngay
+        Chạy bằng tài khoản dịch vụ
       </button>
       <p role="status">{msg}</p>
+      {manual && <p>Bản xem trực tiếp trong thẻ này. Chưa lưu vào báo cáo hằng ngày.</p>}
       {data && (
         <>
           <p>

@@ -5,6 +5,7 @@ import Script from "next/script";
 import { parseReport, priority, period, type Result } from "@/lib/searchReport";
 import s from "../cms.module.css";
 import a from "./report.module.css";
+import { collect, type Digest } from "@/lib/seoDaily";
 import Daily from "./Daily";
 const client_id = process.env.NEXT_PUBLIC_GSC_CLIENT_ID;
 type Google = {
@@ -70,6 +71,7 @@ async function query(token: string) {
   throw Error();
 }
 export default function Page() {
+  const [preview, showPreview] = useState<Digest>();
   const [ready, enable] = useState(false),
     [message, say] = useState(""),
     [rows, set] = useState<Result[]>([]),
@@ -104,6 +106,14 @@ export default function Page() {
             try {
               const result = await query(r.access_token);
               display(result.rows, result.label);
+              try {
+                showPreview(await collect(r.access_token));
+              } catch {
+                say(
+                  result.label +
+                    " · Đã tải truy vấn, chưa so sánh được hai kỳ.",
+                );
+              }
               wait(false);
             } catch {
               fail();
@@ -155,7 +165,7 @@ export default function Page() {
           Hồ sơ quán ↗
         </a>
       </div>
-      <Daily />
+      <Daily preview={preview} />
       <details className={a.box}>
         <summary style={{ cursor: "pointer", fontWeight: 700 }}>
           Thông tin đối chiếu Google Maps và Search Console
@@ -196,7 +206,7 @@ export default function Page() {
             onError={() => say("Trình duyệt không tải được Google.")}
           />
           <button disabled={!ready || busy} onClick={connect}>
-            Đọc 28 ngày · tối đa 1.000 truy vấn
+            Đọc 28 ngày và phân tích bằng Google
           </button>
         </>
       ) : (

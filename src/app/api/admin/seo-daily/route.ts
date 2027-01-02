@@ -12,7 +12,7 @@ async function handle(req: Request) {
       {
         message:
           reason === "read"
-            ? "Chưa có báo cáo lưu sẵn. Bấm cập nhật để chạy lần đầu."
+            ? "Chưa đọc được bản tự động. Chọn “Đọc 28 ngày và phân tích bằng Google” bên dưới để xem trực tiếp."
             : reason.startsWith("search ")
               ? "Google trả về lỗi " +
                 reason.slice(7) +
