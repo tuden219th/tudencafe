@@ -63,3 +63,32 @@ test("read localized Search Console exports, quoted fields and invalid files", (
     endDate: "2027-01-28",
   });
 });
+
+test("traffic uses Vietnam midnight, separates clicks from page views and ranks only current articles", () => {
+  const { dates, summarize } = load("traffic");
+  const list = dates(Date.parse("2027-01-02T17:01:00Z"));
+  assert.equal(list[0], "2027-01-03");
+  const article = "/congnghe/test";
+  const report = summarize(
+    list.map((date, i) => ({
+      date,
+      events:
+        i === 0
+          ? ["/menu", "call", "map", article, article]
+          : i === 7
+            ? [article]
+            : [],
+    })),
+    { [article]: "Test" },
+  );
+  assert.equal(report.week, 3);
+  assert.equal(report.previous, 1);
+  assert.equal(report.top[0].views, 2);
+  assert.deepEqual(report.days[0], {
+    date: list[0],
+    menu: 1,
+    map: 1,
+    call: 1,
+    views: 3,
+  });
+});

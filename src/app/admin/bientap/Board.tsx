@@ -1,4 +1,6 @@
 "use client";
+import { StoryText } from "@/components/technology/StoryText";
+import { Radar } from "./Radar";
 import { CoverPicker } from "@/components/admin/CoverPicker";
 import SeoPanel from "@/components/admin/SeoPanel";
 import Link from "next/link";
@@ -89,6 +91,11 @@ function Editor({
           {date(day(Date.parse(item.created)))}
         </span>
       </div>
+      {item.priority !== undefined && (
+        <p>
+          Ưu tiên {item.priority}/100 · {item.reasons?.join(" · ")}
+        </p>
+      )}
       <CoverPicker compact post={post} />
       <h2>{title}</h2>
       <p>{excerpt}</p>
@@ -164,9 +171,7 @@ function Editor({
               <CoverPicker post={post} />
               <h2>{title}</h2>
               <strong>{excerpt}</strong>
-              <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-                {content}
-              </p>
+              <StoryText post={post} content={content} />
             </details>
             <p>
               Đường dẫn nguồn được thêm tự động cuối bài. Kiểm tra phiên bản,
@@ -335,7 +340,9 @@ export default function Board() {
                   : "Chưa chạy lần đầu."}
               </p>
               <details>
-                <summary>Nguồn đang theo dõi</summary>
+                <summary>
+                  Nguồn đang theo dõi · {feeds.length + sources.length}
+                </summary>
                 {feeds.map(([name, url]) => (
                   <a
                     key={url}
@@ -383,6 +390,7 @@ export default function Board() {
             </div>
           </>
         )}
+        {data && <Radar />}
         <div role="status" className={s.notice}>
           {status}
         </div>

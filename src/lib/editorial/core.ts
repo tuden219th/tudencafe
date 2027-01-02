@@ -120,6 +120,8 @@ export type Release = Omit<
   angle: string;
   publisher?: string;
   tip?: string;
+  priority?: number;
+  reasons?: string[];
 };
 export const feeds = [
   ["Apple", "https://www.apple.com/newsroom/rss-feed.rss"],
@@ -127,8 +129,29 @@ export const feeds = [
   ["Microsoft", "https://blogs.windows.com/feed/"],
   ["Samsung", "https://news.samsung.com/global/feed"],
   ["OpenAI", "https://openai.com/news/rss.xml"],
+  ["Apple VN", "https://www.apple.com/vn/newsroom/rss-feed.rss"],
+  ["Samsung VN", "https://news.samsung.com/vn/feed"],
+  [
+    "Android",
+    "https://blog.google/products-and-platforms/platforms/android/rss/",
+  ],
+  ["Cloudflare", "https://blog.cloudflare.com/rss/"],
 ] as const;
 const topics = [
+  [
+    /passkey|password|mật khẩu|privacy|quyền riêng tư|phishing/i,
+    "Quyền riêng tư",
+    "Internet",
+    "rà soát quyền truy cập của ứng dụng",
+    "Chọn một ứng dụng ít dùng. Mở phần quyền truy cập trên máy, đối chiếu với chức năng bạn thực sự cần và ghi lại mục nào còn chưa rõ. Tra hướng dẫn chính thức trước khi đổi thiết lập.",
+  ],
+  [
+    /cloud storage|icloud|google drive|lưu trữ đám mây/i,
+    "Lưu trữ đám mây",
+    "Ứng dụng",
+    "sắp xếp thư mục dùng chung",
+    "Tạo thư mục thử với một tài liệu trống. Kiểm tra danh sách người xem và người chỉnh sửa trước khi chuyển tài liệu vào thư mục.",
+  ],
   [
     /odyssey|gaming monitor/i,
     "Màn hình chơi game",
@@ -193,18 +216,18 @@ const topics = [
     "Đứng ở vị trí cửa sổ và xem ánh sáng phản chiếu lên chỗ đặt TV. Khi thử ở cửa hàng, hãy xem cả một đoạn phim có phụ đề từ khoảng cách tương đương ở nhà.",
   ],
   [
-    /education|learning|classroom/i,
+    /education|learning|classroom|giáo dục|học tập/i,
     "Học tập số",
     "Gia đình",
     "cùng con học ngoại ngữ",
     "Chọn một đoạn hội thoại ngắn phù hợp độ tuổi. Cho con nghe trước khi nhìn phụ đề, sau đó kể lại bằng lời của mình. Ghi chú những từ còn vướng để ôn vào hôm sau.",
   ],
 ] as const;
-export function bulletin(
+export function bulletins(
   feed: (typeof feeds)[number],
   xml: string,
   now: number,
-): Release | null {
+): Release[] {
   const [publisher, url] = feed;
   const entries: Release[] = [];
   const clean = (s = "") =>
@@ -249,7 +272,7 @@ export function bulletin(
       .replace(/^-|-$/g, "");
     if (!id) continue;
     entries.push({
-      slug: "goc-" + publisher.toLowerCase() + "-" + id,
+      slug: "goc-" + publisher.toLowerCase().replaceAll(" ", "-") + "-" + id,
       name,
       category,
       angle,
@@ -261,7 +284,35 @@ export function bulletin(
       mentions: [],
     });
   }
-  return entries.sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
+  return entries.sort((a, b) => b.date.localeCompare(a.date));
+}
+export function bulletin(...args: Parameters<typeof bulletins>) {
+  return bulletins(...args)[0] ?? null;
+}
+export function rank(r: Release, now: number, trends: string[]) {
+  const age = Math.max(0, now - Date.parse(r.date)) / 86400000;
+  const fresh = Math.max(0, 40 - Math.floor(age * 3));
+  const local = r.publisher?.endsWith(" VN") ? 15 : 0;
+  const practical = r.tip ? 20 : r.mentions.length ? 16 : 10;
+  const normalize = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[^\p{L}\d]+/gu, " ")
+      .trim();
+  const hay = " " + normalize(r.name + " " + r.slug + " " + r.angle) + " ";
+  const hit = trends.find(
+    (v) => normalize(v).length >= 4 && hay.includes(" " + normalize(v) + " "),
+  );
+  return {
+    ...r,
+    priority: fresh + local + practical + (hit ? 25 : 0),
+    reasons: [
+      "Độ mới +" + fresh,
+      "Tính thực hành +" + practical,
+      ...(local ? ["Nguồn Việt Nam +15"] : []),
+      ...(hit ? ["Trùng xu hướng Việt Nam · " + hit + " +25"] : []),
+    ],
+  };
 }
 export const fields = z.object({
   cover_image: z
@@ -295,15 +346,25 @@ export type Desk = {
 export function pick(rows: (Release | null)[], items: Draft[]) {
   const seen = new Set(items.map((x) => x.slug));
   const angles = new Set(items.filter((d) => d.publisher).map((d) => d.angle));
+  const publishers = new Set<string>();
   return rows
+    .filter((r): r is Release => !!r)
+    .sort(
+      (a, b) =>
+        (b.priority || 0) - (a.priority || 0) || b.date.localeCompare(a.date),
+    )
     .filter((r): r is Release => {
       if (!r || seen.has(r.slug)) return false;
       if (r.publisher && angles.has(r.angle)) return false;
-      if (r.publisher) angles.add(r.angle);
+      if (r.publisher) {
+        const publisher = r.publisher.replace(/ VN$/, "");
+        if (publishers.has(publisher)) return false;
+        publishers.add(publisher);
+        angles.add(r.angle);
+      }
       seen.add(r.slug);
       return true;
     })
-    .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 3);
 }
 export function baseline(r: Release): Copy {

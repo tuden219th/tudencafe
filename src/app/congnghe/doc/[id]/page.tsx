@@ -1,3 +1,4 @@
+import { Reading } from "../../Reading";
 import { Related } from "../../Related";
 import { Schema } from "../../Schema";
 import { firstEdition } from "../../catalog";
@@ -51,6 +52,7 @@ export default async function Read(props: Props) {
           source={p.url}
         />
         <article>
+          <Reading />
           <div className={s.meta}>
             <b>{p.topic}</b>
             <time dateTime="2027-01-01">01/01/2027</time>

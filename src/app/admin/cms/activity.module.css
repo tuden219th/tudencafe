@@ -1,0 +1,83 @@
+.box {
+  margin: 26px 0;
+  padding: clamp(14px, 3vw, 28px);
+  background: white;
+  border-radius: 22px;
+  border: 1px solid #d4ded6;
+}
+.box header,
+.box a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.box header h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.box h3 {
+  font-weight: 700;
+  margin: 20px 0 6px;
+}
+.box a {
+  color: #844217;
+  padding: 10px 0;
+  border-bottom: 1px solid #ede9e1;
+  font-weight: 600;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.box small {
+  display: block;
+  margin: 12px 0;
+  color: #536a61;
+  line-height: 1.65;
+}
+.metrics,
+.chart {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(6, 1fr);
+}
+.metrics div {
+  padding: 12px;
+  border-radius: 14px;
+  background: #eef4ed;
+  font-size: 13px;
+  font-weight: 600;
+}
+.metrics strong {
+  display: block;
+  font-size: 24px;
+}
+.chart {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  margin: 24px 0;
+  text-align: center;
+  font-size: 12px;
+}
+.chart i {
+  display: block;
+  background: #287864;
+  border-radius: 7px 7px 0 0;
+  margin: 6px auto;
+  width: 65%;
+}
+.chart div:last-child i {
+  background: #c55c26;
+}
+@media (max-width: 740px) {
+  .metrics {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .metrics div {
+    padding: 9px;
+    font-size: 12px;
+  }
+  .chart {
+    font-size: 10px;
+    gap: 2px;
+  }
+}

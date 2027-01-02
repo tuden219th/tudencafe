@@ -1,4 +1,7 @@
 export const gallery = {
+  mobile: "Điện thoại và các bong bóng thông báo",
+  cloud: "Đồng bộ tệp và ảnh với đám mây",
+  privacy: "Ổ khóa và lá chắn bảo vệ dữ liệu",
   windows: "Các cửa sổ ứng dụng trên máy tính",
   studio: "Micro, tai nghe và bàn thu âm",
   notes: "Sổ tay, bút chì và danh sách công việc",
@@ -36,6 +39,24 @@ export function automatic({ slug, title, category }: Subject) {
     /joplin|ghi chú|học tập|sổ tay|classroom|education|học ngoại ngữ/.test(text)
   )
     return picture("notes");
+  if (
+    /mật khẩu|bảo mật|quyền riêng tư|passkey|privacy|phishing|password/.test(
+      text,
+    )
+  )
+    return picture("privacy");
+  if (
+    /đám mây|lưu trữ|đồng bộ|chia sẻ tệp|icloud|cloud storage|syncthing|immich|localsend|google photos/.test(
+      text,
+    )
+  )
+    return picture("cloud");
+  if (
+    /iphone|galaxy|pixel|android|điện thoại|signal-desktop|tin nhắn|smartphone|thông báo trên/.test(
+      text,
+    )
+  )
+    return picture("mobile");
   if (/powertoys|windows|rustdesk|sharex|terminal|syncthing/.test(text))
     return picture("windows");
   if (
@@ -65,4 +86,35 @@ export function coverFor(p: Subject) {
     } catch {}
   }
   return automatic(p);
+}
+
+export function inlineImage(p: Subject, content: string) {
+  const text = content.split(/\nNguồn phát hành/)[0];
+  if (text.trim().split(/\s+/).length < 120) return;
+  const lines = text.split("\n");
+  const primary = coverFor(p);
+  let before=0;
+  for (let i = 1; i < lines.length; i++) {
+ before+=lines[i-1].length+1;
+    const line = lines[i];
+    if (
+      !line.trim() ||
+      /^https?:/.test(line) ||
+      before < 190 ||
+      text.length-before < 125
+    )
+      continue;
+    const topic = automatic({ title: line, slug: "" });
+    if (
+      topic === primary ||
+      (topic === picture("windows") &&
+        !/máy tính|cửa sổ|màn hình|windows/i.test(line))
+    )
+      continue;
+    return {
+      index: i,
+      src: topic,
+      caption: choices.find((x) => x.src === topic)?.label,
+    };
+  }
 }

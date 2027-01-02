@@ -1,3 +1,4 @@
+import { Invitation } from "./Invitation";
 import Link from "next/link";
 import { menu } from "@/data/menu";
 import s from "./menu.module.css";
@@ -59,6 +60,7 @@ export default function Page() {
           </a>
         ))}
       </nav>
+      <Invitation />
       {groups.map((g) => (
         <section key={g.id} id={g.id}>
           <h2>{g.name}</h2>

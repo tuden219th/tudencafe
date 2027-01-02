@@ -1,0 +1,125 @@
+.invite {
+  margin: 22px 0;
+  border-radius: 22px;
+  background: #163f35;
+  color: #ffefd5;
+  overflow: hidden;
+}
+.invite summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 20px 24px;
+  background: radial-gradient(
+    circle at 80% 160%,
+    #37695b 0 24%,
+    transparent 24% 26%,
+    #295848 26% 35%,
+    transparent 35%
+  );
+  font-size: 18px;
+  font-weight: 700;
+}
+.invite summary:after {
+  content: "＋";
+  margin-left: auto;
+  font-size: 24px;
+}
+.invite[open] summary:after {
+  content: "−";
+}
+.invite summary small {
+  display: block;
+  color: #ffdbb4;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+.inside {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 20px 24px 26px;
+}
+.inside > div {
+  min-width: 0;
+}
+.inside b {
+  color: #ffeacf;
+  font-size: 14px;
+}
+.inside canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+}
+.inside input,
+.inside select {
+  margin: 4px 0 12px;
+  padding: 10px;
+  width: 100%;
+  min-width: 0;
+  border-radius: 10px;
+  background: #fff7ea;
+  color: #193c33;
+  font-size: 16px;
+}
+.inside label,
+.inside p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 9px 0 15px;
+}
+.inside button {
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 24px;
+  cursor: pointer;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #ffffff1a;
+  color: #fff;
+}
+.inside button[aria-pressed="true"],
+.inside button:hover,
+.inside canvas + .row button:first-child {
+  color: #462217;
+  background: #ffc890;
+}
+.choice {
+  padding: 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: #11322c;
+}
+.choice button {
+  background: none;
+  padding: 6px 0;
+  text-decoration: underline;
+  color: #ffd094;
+}
+@media (max-width: 700px) {
+  .inside {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 14px;
+  }
+  .invite summary {
+    padding: 18px 15px;
+    gap: 10px;
+    font-size: 16px;
+  }
+  .invite summary small {
+    font-size: 12px;
+  }
+}

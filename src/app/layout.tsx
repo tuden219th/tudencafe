@@ -1,3 +1,4 @@
+import Traffic from "@/components/Traffic";
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Dancing_Script } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
@@ -136,6 +137,7 @@ export default function RootLayout({
           <CartProvider>{children}</CartProvider>
         </AuthProvider>
 
+        <Traffic />
         <Analytics />
       </body>
     </html>

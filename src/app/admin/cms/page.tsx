@@ -1,4 +1,5 @@
 "use client";
+import { Activity } from "./Activity";
 import { EditorialPicture } from "@/components/technology/EditorialPicture";
 import { coverFor } from "@/lib/editorial/illustrations";
 import { useState, useEffect } from "react";
@@ -78,6 +79,7 @@ export default function Dashboard() {
           </small>
         </button>
       </div>
+      <Activity />
       <h2>Bài viết trong CMS</h2>
       <div className={s.flex}>
         <input

@@ -1,4 +1,5 @@
 "use client";
+import { Personal } from "./Reading";
 import Link from "next/link";
 import { EditorialPicture } from "@/components/technology/EditorialPicture";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
@@ -188,6 +189,7 @@ export default function Feed({
             />
           </label>
         </div>
+        {!filtered && <Personal posts={posts} saved={saved} />}
         {temporary && (
           <p role="status">Bài đã lưu chỉ được giữ trong lần xem này.</p>
         )}

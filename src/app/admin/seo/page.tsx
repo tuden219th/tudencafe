@@ -136,7 +136,7 @@ export default function Page() {
           Hiệu suất ↗
         </a>
         <a
-          href="https://search.google.com/search-console/sitemaps"
+          href="https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Ftudencafe.com%2F"
           target="_blank"
           rel="noreferrer"
         >
@@ -153,6 +153,36 @@ export default function Page() {
           Hồ sơ quán ↗
         </a>
       </div>
+      <details className={a.box}>
+        <summary style={{ cursor: "pointer", fontWeight: 700 }}>
+          Thông tin đối chiếu Google Maps và Search Console
+        </summary>
+        <p>
+          <a
+            href="https://maps.app.goo.gl/QMD2MBb9AGcSVPUx9"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Xem ghim Từ Đến trên Google Maps ↗
+          </a>
+        </p>
+        <p>219 Tô Hiệu, Nghĩa Đô, Hà Nội · Mở hằng ngày 07:00 – 22:00</p>
+        <p>0972 516 250 · 0981 815 219</p>
+        <p>Đường dẫn thực đơn cho hồ sơ quán</p>
+        <input
+          readOnly
+          aria-label="Địa chỉ menu"
+          value="https://tudencafe.com/menu"
+          onFocus={(e) => e.target.select()}
+        />
+        <p>Đường dẫn gửi cho Search Console</p>
+        <input
+          readOnly
+          aria-label="Địa chỉ sitemap"
+          value="https://tudencafe.com/sitemap.xml"
+          onFocus={(e) => e.target.select()}
+        />
+      </details>
       {client_id ? (
         <>
           <Script

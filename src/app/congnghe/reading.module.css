@@ -1,0 +1,28 @@
+.box {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 18px 22px;
+  background: #e9f1ed;
+  border-radius: 18px;
+  color: #143f35;
+  font-size: 14px;
+}
+.box a:hover {
+  text-decoration: underline;
+}
+.box button {
+  font-size: 12px;
+  text-decoration: underline;
+  justify-self: start;
+  cursor: pointer;
+}
+.resume {
+  display: block;
+  margin: 14px 0;
+  padding: 11px 16px;
+  background: #164f42;
+  color: #fff;
+  border-radius: 30px;
+  cursor: pointer;
+}

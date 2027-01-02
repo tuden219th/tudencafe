@@ -1,3 +1,5 @@
+import { Reading } from "../Reading";
+import { StoryText } from "@/components/technology/StoryText";
 import { Related } from "../Related";
 import { Schema } from "../Schema";
 import { cache } from "react";
@@ -122,6 +124,7 @@ export default async function ArticlePage({ params }: PageProps) {
         >
           ← Công nghệ
         </Link>
+        <Reading />
         <div
           style={{
             position: "relative",
@@ -190,30 +193,7 @@ export default async function ArticlePage({ params }: PageProps) {
             whitespace-pre-line
           "
         >
-          {String(post.content)
-            .split("\n")
-            .map((line, i, lines) => (
-              <span key={i}>
-                {/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/tag\/[\w.%+-]+$/.test(
-                  line,
-                ) ||
-                /^https:\/\/(?:www\.apple\.com|blog\.google|news\.samsung\.com|blogs\.windows\.com|openai\.com)\/[^\s]+$/.test(
-                  line,
-                ) ? (
-                  <a
-                    style={{ color: "#16594b", textDecoration: "underline" }}
-                    href={line}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Xem nguồn gốc ↗
-                  </a>
-                ) : (
-                  line
-                )}
-                {i < lines.length - 1 ? "\n" : ""}
-              </span>
-            ))}
+          <StoryText post={post} content={String(post.content)} />
         </div>
 
         <Related

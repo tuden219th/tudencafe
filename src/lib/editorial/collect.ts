@@ -1,7 +1,9 @@
+import { parseTrends } from "../trends";
 import {
   sources,
   feeds,
-  bulletin,
+  bulletins,
+  rank,
   release,
   pick,
   fields,
@@ -32,7 +34,7 @@ async function writeOne(
             {
               role: "system",
               content:
-                'Viết bản nháp công nghệ tiếng Việt cho Từ Đến Coffee. Trả một JSON {"title":"…","excerpt":"…","content":"…"}. title có tên ứng dụng và dưới 100 ký tự, excerpt 50-160 ký tự, content 120-160 từ chia đoạn. Mở bằng một tình huống đời thường liên quan angle, đề xuất cách tự thử cụ thể và cách so sánh kết quả. mentions chỉ là từ xuất hiện trong ghi chú, không phải tính năng mới. Không suy diễn thay đổi, giá, tốc độ, trải nghiệm thực tế hay yêu cầu nâng cấp. Không bịa số, không sao chép, không liên kết, không Markdown.',
+                'Viết bản nháp công nghệ tiếng Việt cho Từ Đến Coffee. Trả một JSON {"title":"…","excerpt":"…","content":"…"}. title có tên ứng dụng và dưới 100 ký tự, excerpt 50-160 ký tự, content 180-260 từ chia 4 đoạn ngắn. Tiêu đề nêu rõ vấn đề hoặc kết quả, không thêm tên quán, không giật tít hay dùng câu mở đầu rập khuôn. Có một ví dụ cụ thể với dữ liệu giả định, một lỗi thường gặp và dấu hiệu để người đọc tự kiểm tra. Mở bằng một tình huống đời thường liên quan angle, đề xuất cách tự thử cụ thể và cách so sánh kết quả. mentions chỉ là từ xuất hiện trong ghi chú, không phải tính năng mới. Không suy diễn thay đổi, giá, tốc độ, trải nghiệm thực tế hay yêu cầu nâng cấp. Không bịa số, không sao chép, không liên kết, không Markdown.',
             },
             {
               role: "user",
@@ -109,7 +111,21 @@ export async function generate(rows: Release[]) {
     );
   return result;
 }
-export async function collect(items: Desk["items"], now: number, limit = 3) {
+export async function candidates(items: Desk["items"], now: number) {
+  const trending = fetch("https://trends.google.com/trending/rss?geo=VN", {
+    signal: AbortSignal.timeout(5000),
+    next: { revalidate: 600 },
+  })
+    .then(async (r) =>
+      r.ok
+        ? parseTrends(await r.text())
+            .filter(
+              (t) => Math.abs(now - Date.parse(t.published)) < 48 * 3600000,
+            )
+            .map((t) => t.title)
+        : [],
+    )
+    .catch(() => []);
   let checked = 0;
   const rows = await Promise.all([
     ...feeds.map(async (feed) => {
@@ -122,7 +138,7 @@ export async function collect(items: Desk["items"], now: number, limit = 3) {
         const xml = await res.text();
         if (!/<(rss|feed)\b/i.test(xml)) return null;
         checked++;
-        return bulletin(feed, xml, now);
+        return bulletins(feed, xml, now);
       } catch {
         return null;
       }
@@ -150,7 +166,16 @@ export async function collect(items: Desk["items"], now: number, limit = 3) {
     }),
   ]);
   if (!checked) throw Error("sources");
-  const selected = pick(rows, items).slice(0, limit);
+  const trends = await trending;
+  const ranked = rows
+    .flat()
+    .filter((x): x is NonNullable<typeof x> => !!x)
+    .map((r) => rank(r, now, trends));
+  return { checked, selected: pick(ranked, items), trendCount: trends.length };
+}
+export async function collect(items: Desk["items"], now: number, limit = 3) {
+  const { checked, selected: all } = await candidates(items, now);
+  const selected = all.slice(0, limit);
   const copies = await generate(selected);
   return {
     checked,

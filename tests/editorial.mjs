@@ -238,3 +238,37 @@ test("covers match topics, keep custom images and reject unlisted automatic choi
     false,
   );
 });
+
+test("priority records only matched topics and favors local sources", () => {
+  const now = Date.parse("2027-01-02T12:00:00Z");
+  const r = {
+    name: "iPhone",
+    slug: "goc-apple-iphone",
+    publisher: "Apple",
+    category: "Apple",
+    tip: "example",
+    angle: "chọn máy",
+    mentions: [],
+    date: new Date(now).toISOString(),
+  };
+  const global = core.rank(r, now, ["bóng đá"]);
+  const local = core.rank(
+    { ...r, publisher: "Apple VN", slug: "goc-apple-vn-iphone" },
+    now,
+    ["iPhone"],
+  );
+  assert.equal(local.priority, 100);
+  assert.equal(global.priority, 60);
+  assert.deepEqual(core.pick([global, local], []), [local]);
+  assert.deepEqual(core.pick([local], [global]), []);
+});
+test("secondary illustrations require long content and avoid repeating the cover", () => {
+  const p = { title: "Joplin", slug: "joplin" };
+  assert.equal(art.inlineImage(p, "ghi chú ngắn"), undefined);
+  const body = "ghi chú ".repeat(60) + "\n" + "Lưu trữ đám mây ".repeat(42);
+  assert.equal(art.inlineImage(p, body).src, art.picture("cloud"));
+  assert.equal(
+    art.inlineImage({ ...p, cover_image: art.picture("cloud") }, body),
+    undefined,
+  );
+});

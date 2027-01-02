@@ -1,4 +1,5 @@
 "use client";
+import { StoryText } from "@/components/technology/StoryText";
 import { CoverPicker } from "../CoverPicker";
 import SeoPanel from "../SeoPanel";
 import Link from "next/link";
@@ -178,7 +179,7 @@ export default function PostEditor({ id }: { id?: string }) {
           </small>
           <h1>{form.title || "Chưa có tiêu đề"}</h1>
           <strong>{form.excerpt}</strong>
-          <p>{form.content}</p>
+          <StoryText post={form} content={form.content} />
         </article>
       ) : (
         <fieldset disabled={busy}>
