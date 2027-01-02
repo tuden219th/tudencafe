@@ -1,0 +1,142 @@
+.section {
+  background: #f9f5ee;
+  color: #173c33;
+  padding: clamp(42px, 6vw, 86px) 0;
+  scroll-margin-top: 120px;
+}
+.wrap {
+  width: min(91%, 1190px);
+  margin: auto;
+}
+.wrap header,
+.wrap header a,
+.cover .arrow {
+  display: flex;
+  align-items: center;
+}
+.wrap header {
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 26px;
+  gap: 14px;
+}
+.wrap header span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #974314;
+}
+.wrap h2 {
+  font-size: clamp(32px, 4vw, 54px);
+  line-height: 1.2;
+  margin-top: 6px;
+  letter-spacing: -0.05em;
+}
+.wrap em {
+  font:
+    700 1.12em var(--font-logo),
+    cursive;
+  color: #b64c17;
+}
+.wrap header a {
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+  padding: 8px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 28px);
+}
+.cover {
+  aspect-ratio: 1.8;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #cee0d9;
+}
+.cover .arrow {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: white;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  justify-content: center;
+  z-index: 2;
+}
+.copy {
+  padding: 15px 2px 0;
+}
+.copy small {
+  color: #58665e;
+  font-size: 13px;
+}
+.copy b {
+  color: #a54519;
+}
+.copy h3 {
+  font-size: clamp(18px, 1.55vw, 23px);
+  line-height: 1.35;
+  margin-top: 7px;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.wrap a:hover {
+  color: #a54519;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cover > * {
+    transition: transform 0.35s;
+  }
+  .grid a:hover .cover > :first-child {
+    transform: scale(1.04);
+  }
+  .grid a:hover .arrow {
+    transform: rotate(12deg);
+  }
+}
+@media (max-width: 700px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 21px;
+  }
+  .grid a:not(:first-child) {
+    display: grid;
+    grid-template-columns: 33% 1fr;
+    align-items: center;
+    gap: 14px;
+  }
+  .grid a:not(:first-child) .cover {
+    aspect-ratio: 1.1;
+    border-radius: 13px;
+  }
+  .grid a:not(:first-child) .arrow {
+    display: none;
+  }
+  .grid a:not(:first-child) .copy {
+    padding: 0;
+  }
+  .grid a:not(:first-child) h3 {
+    font-size: 16px;
+  }
+  .wrap header a {
+    font-size: 12px;
+  }
+  .wrap header {
+    margin-bottom: 18px;
+  }
+  .wrap h2 {
+    font-size: clamp(22px, 6.7vw, 34px);
+  }
+  .copy small {
+    font-size: 12px;
+  }
+  .wrap header span {
+    font-size: 10px;
+  }
+}

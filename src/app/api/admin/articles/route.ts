@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { admin } from "@/lib/editorial/admin";
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
 import { z } from "zod";
@@ -133,5 +134,6 @@ export async function POST(req: Request) {
       },
       409,
     );
+  if (publish) revalidateTag("technology", { expire: 0 });
   return reply(data);
 }

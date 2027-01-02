@@ -110,7 +110,158 @@ export function release(
       encodeURIComponent(version),
   };
 }
-export type Release = NonNullable<ReturnType<typeof release>>;
+export type Release = Omit<
+  NonNullable<ReturnType<typeof release>>,
+  "name" | "category" | "angle"
+> & {
+  name: string;
+  category: string;
+  angle: string;
+  publisher?: string;
+  tip?: string;
+};
+export const feeds = [
+  ["Apple", "https://www.apple.com/newsroom/rss-feed.rss"],
+  ["Google", "https://blog.google/rss/"],
+  ["Microsoft", "https://blogs.windows.com/feed/"],
+  ["Samsung", "https://news.samsung.com/global/feed"],
+  ["OpenAI", "https://openai.com/news/rss.xml"],
+] as const;
+const topics = [
+  [
+    /odyssey|gaming monitor/i,
+    "Màn hình chơi game",
+    "Máy tính",
+    "chọn màn hình cho góc làm việc kiêm chơi game",
+    "Đo chiều sâu mặt bàn và khoảng cách từ mắt tới màn hình. Dùng băng giấy đánh dấu hai mép màn hình dự kiến. Bạn có phải quay đầu để đọc hết một hàng chữ không?",
+  ],
+  [
+    /bespoke|home appliance/i,
+    "Thiết bị gia dụng",
+    "Gia đình",
+    "chọn thiết bị thông minh cho gia đình",
+    "Thử liệt kê ba việc bạn làm hằng ngày khi tay đang ướt hoặc không cầm điện thoại. Kiểm tra xem những thao tác đó có nút bấm trực tiếp hay phải mở ứng dụng.",
+  ],
+  [
+    /galaxy/i,
+    "Galaxy",
+    "Điện thoại",
+    "chuyển từ điện thoại cũ sang Galaxy",
+    "Trước khi đổi máy, hãy lập danh sách ứng dụng ngân hàng, xác thực và các album ảnh quan trọng. Kiểm tra từng mục trên máy mới trước khi xóa máy cũ.",
+  ],
+  [
+    /iphone|siri/i,
+    "iPhone",
+    "Apple",
+    "chọn một chiếc iPhone đủ dùng",
+    "Mở phần dung lượng của máy cũ và xem ảnh, video chiếm bao nhiêu. Thử tính thêm một năm chụp ảnh với thói quen hiện tại trước khi quyết định mua bản dung lượng cao.",
+  ],
+  [
+    /google photos/i,
+    "Google Photos",
+    "Ứng dụng",
+    "sắp xếp ảnh gia đình",
+    "Chọn một chuyến đi, tìm ảnh bằng địa điểm rồi thử lại bằng từ khóa mô tả cảnh. So sánh hai nhóm kết quả trước khi chọn ảnh cho album chung.",
+  ],
+  [
+    /android|pixel/i,
+    "Android",
+    "Android",
+    "giảm số lần bị điện thoại làm phiền",
+    "Ghi lại nhóm ứng dụng làm sáng màn hình nhiều nhất trong một buổi sáng. Giữ thông báo cần thiết rồi tắt riêng các nhắc nhở quảng cáo trong từng ứng dụng.",
+  ],
+  [
+    /chatgpt|gemini|copilot|gpt-\d/i,
+    "Trợ lý AI",
+    "AI",
+    "kiểm tra độ chính xác khi AI tóm tắt tài liệu",
+    "Dùng một thông báo công khai có cả thời hạn và ngoại lệ. Yêu cầu trợ lý tóm tắt thành ba dòng rồi chỉ ra câu gốc cho từng ý. Đọc lại xem điều kiện nào đã bị bỏ sót.",
+  ],
+  [
+    /windows 11|windows insider/i,
+    "Windows",
+    "Máy tính",
+    "quyết định có nên thử bản Windows mới",
+    "Kiểm tra xem thông báo dành cho bản thử nghiệm hay bản phổ thông. Liệt kê máy in, phần mềm kế toán và các ứng dụng bắt buộc dùng mỗi ngày trước khi quyết định.",
+  ],
+  [
+    /\btv\b|micro rgb|the first look/i,
+    "TV gia đình",
+    "Gia đình",
+    "chọn TV cho phòng khách",
+    "Đứng ở vị trí cửa sổ và xem ánh sáng phản chiếu lên chỗ đặt TV. Khi thử ở cửa hàng, hãy xem cả một đoạn phim có phụ đề từ khoảng cách tương đương ở nhà.",
+  ],
+  [
+    /education|learning|classroom/i,
+    "Học tập số",
+    "Gia đình",
+    "cùng con học ngoại ngữ",
+    "Chọn một đoạn hội thoại ngắn phù hợp độ tuổi. Cho con nghe trước khi nhìn phụ đề, sau đó kể lại bằng lời của mình. Ghi chú những từ còn vướng để ôn vào hôm sau.",
+  ],
+] as const;
+export function bulletin(
+  feed: (typeof feeds)[number],
+  xml: string,
+  now: number,
+): Release | null {
+  const [publisher, url] = feed;
+  const entries: Release[] = [];
+  const clean = (s = "") =>
+    s
+      .trim()
+      .replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/, "$1")
+      .trim();
+  for (const [, entry] of xml.matchAll(
+    /<(?:item|entry)\b[^>]*>([\s\S]*?)<\/(?:item|entry)>/gi,
+  )) {
+    const title = clean(entry.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1]);
+    const topic = topics.find(([re]) => re.test(title));
+    const stamp = Date.parse(
+      clean(entry.match(/<(?:pubDate|published|updated)>([^]*?)<\//i)?.[1]),
+    );
+    if (
+      !topic ||
+      !Number.isFinite(stamp) ||
+      stamp > now ||
+      now - stamp > 14 * 86400000
+    )
+      continue;
+    const link = clean(
+      entry.match(/<link>(.*?)<\/link>/i)?.[1] ||
+        entry.match(/<link [^>]*href="([^"]+)"/i)?.[1],
+    );
+    if (!URL.canParse(link)) continue;
+    const target = new URL(link);
+    if (
+      target.origin !== new URL(url).origin ||
+      target.username ||
+      target.password ||
+      target.pathname === "/"
+    )
+      continue;
+    const [, name, category, angle, tip] = topic;
+    const path = target.pathname.replace(/\/$/, "");
+    const id = path
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .slice(-100)
+      .replace(/^-|-$/g, "");
+    if (!id) continue;
+    entries.push({
+      slug: "goc-" + publisher.toLowerCase() + "-" + id,
+      name,
+      category,
+      angle,
+      tip,
+      publisher,
+      version: "",
+      date: new Date(stamp).toISOString(),
+      url: target.origin + target.pathname,
+      mentions: [],
+    });
+  }
+  return entries.sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
+}
 export const fields = z.object({
   title: z.string().trim().min(12).max(145),
   excerpt: z.string().trim().min(30).max(300),
@@ -132,14 +283,18 @@ export type Desk = {
     checked: number;
     ai: number;
     retried?: boolean;
+    total?: number;
   };
   items: Draft[];
 };
 export function pick(rows: (Release | null)[], items: Draft[]) {
   const seen = new Set(items.map((x) => x.slug));
+  const angles = new Set(items.filter((d) => d.publisher).map((d) => d.angle));
   return rows
     .filter((r): r is Release => {
       if (!r || seen.has(r.slug)) return false;
+      if (r.publisher && angles.has(r.angle)) return false;
+      if (r.publisher) angles.add(r.angle);
       seen.add(r.slug);
       return true;
     })
@@ -148,6 +303,21 @@ export function pick(rows: (Release | null)[], items: Draft[]) {
 }
 export function baseline(r: Release): Copy {
   const when = day(Date.parse(r.date)).split("-").reverse().join("/");
+  if (r.publisher && r.tip)
+    return {
+      title: r.name + " · Một cách để " + r.angle,
+      excerpt:
+        "Từ thông báo ngày " +
+        when +
+        " của " +
+        r.publisher +
+        ", thử nhìn lại cách bạn đang sử dụng thiết bị và ứng dụng hằng ngày.",
+      content:
+        r.tip +
+        "\n\nTrước khi quyết định, hãy đối chiếu với thông tin gốc của " +
+        r.publisher +
+        ". Kiểm tra mục nào áp dụng tại Việt Nam và mục nào còn phụ thuộc thiết bị hay tài khoản của bạn.",
+    };
   const hint = r.mentions.length
     ? "Ghi chú phát hành có nhắc đến " +
       r.mentions.join(", ") +
@@ -190,7 +360,7 @@ export function article(d: Draft, copy: Copy) {
     content:
       copy.content +
       "\n\nNguồn phát hành · " +
-      d.name +
+      (d.publisher || d.name) +
       " " +
       d.version +
       " · " +

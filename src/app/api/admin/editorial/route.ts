@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { admin } from "@/lib/editorial/admin";
 import { command, view, update, DeskError } from "@/lib/editorial/desk";
 import { inTrial, day } from "@/lib/editorial/core";
@@ -22,6 +23,8 @@ async function handle(request: Request) {
         400,
       );
     const desk = body?.success ? await update(body.data) : await view();
+    if (body?.success && body.data.action === "publish")
+      revalidateTag("technology", { expire: 0 });
     return Response.json(
       { ...desk, active: inTrial(Date.now()), today: day(Date.now()) },
       { headers },

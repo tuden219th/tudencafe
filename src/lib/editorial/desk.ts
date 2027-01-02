@@ -1,5 +1,13 @@
 import { supabaseAdmin as db } from "@/lib/supabase/admin";
-import { article, day, inTrial, fields, type Desk } from "./core";
+import {
+  article,
+  day,
+  inTrial,
+  fields,
+  type Desk,
+  feeds,
+  sources,
+} from "./core";
 import { collect, generate } from "./collect";
 import { z } from "zod";
 
@@ -88,6 +96,23 @@ async function edit(desk: Desk, cmd: Command) {
   }
   if (cmd.action === "run") {
     if (desk.paused || !inTrial(now)) return;
+    const total = sources.length + feeds.length;
+    if (desk.run?.date === day(now) && !desk.run.total && desk.run.count < 3) {
+      const { drafts, checked } = await collect(
+        desk.items,
+        now,
+        3 - desk.run.count,
+      );
+      desk.items.unshift(...drafts);
+      desk.run = {
+        ...desk.run,
+        total,
+        checked,
+        count: desk.run.count + drafts.length,
+        ai: desk.run.ai + drafts.filter((d) => d.ai).length,
+      };
+      return;
+    }
     if (desk.run?.date === day(now)) {
       if (desk.run.retried) return;
       const pending = desk.items.filter(
@@ -114,6 +139,7 @@ async function edit(desk: Desk, cmd: Command) {
     const { drafts, checked } = await collect(desk.items, now);
     desk.items.unshift(...drafts);
     desk.run = {
+      total,
       date: day(now),
       checked,
       count: drafts.length,

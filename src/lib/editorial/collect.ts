@@ -1,5 +1,7 @@
 import {
   sources,
+  feeds,
+  bulletin,
   release,
   pick,
   fields,
@@ -9,7 +11,7 @@ import {
   type Copy,
 } from "./core";
 async function writeOne(
-  { name, version, angle, mentions, date }: Release,
+  { name, version, angle, mentions, date, publisher, tip }: Release,
   model: string,
 ): Promise<Copy | null> {
   try {
@@ -23,8 +25,8 @@ async function writeOne(
         },
         body: JSON.stringify({
           model,
-          response_format: { type: "json_object" },
-          max_tokens: 1250,
+          reasoning: { enabled: false },
+          max_tokens: 1500,
           temperature: 0.35,
           messages: [
             {
@@ -34,18 +36,36 @@ async function writeOne(
             },
             {
               role: "user",
-              content: JSON.stringify({ name, version, angle, mentions }),
+              content: JSON.stringify({
+                name,
+                version,
+                angle,
+                mentions,
+                publisher,
+                tip,
+                instruction: tip
+                  ? "Viết hướng dẫn thực hành dựa vào tip, không mô tả sản phẩm hay tính năng mới của hãng."
+                  : undefined,
+              }),
             },
           ],
         }),
-        signal: AbortSignal.timeout(16000),
+        signal: AbortSignal.timeout(17500),
       },
     );
     if (!response.ok) {
       console.warn("Draft AI HTTP", response.status);
       return null;
     }
-    const text = (await response.json()).choices[0].message.content;
+    const payload = await response.json();
+    const text = payload.choices?.[0]?.message?.content;
+    if (typeof text !== "string" || !text.includes("{")) {
+      console.warn(
+        "Draft AI empty",
+        payload.error?.code ?? payload.choices?.[0]?.finish_reason ?? "unknown",
+      );
+      return null;
+    }
     const obj = JSON.parse(
       text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1),
     );
@@ -58,17 +78,18 @@ async function writeOne(
         ? title
         : name + " · " + title,
       excerpt,
-      content:
-        content +
-        "\n\nPhiên bản tham khảo: " +
-        name +
-        " " +
-        version +
-        " (" +
-        new Date(date).toLocaleDateString("vi-VN", {
-          timeZone: "Asia/Ho_Chi_Minh",
-        }) +
-        ").",
+      content: publisher
+        ? content
+        : content +
+          "\n\nPhiên bản tham khảo: " +
+          name +
+          " " +
+          version +
+          " (" +
+          new Date(date).toLocaleDateString("vi-VN", {
+            timeZone: "Asia/Ho_Chi_Minh",
+          }) +
+          ").",
     });
   } catch (e) {
     console.warn("Draft AI", e instanceof Error ? e.name : "unavailable");
@@ -81,17 +102,32 @@ export async function generate(rows: Release[]) {
     await Promise.all(
       rows.map(async (row) => {
         const copy =
-          (await writeOne(row, "google/gemma-4-31b-it:free")) ??
+          (await writeOne(row, "google/gemma-4-26b-a4b-it:free")) ??
           (await writeOne(row, "openrouter/free"));
         if (copy) result.set(row.slug, copy);
       }),
     );
   return result;
 }
-export async function collect(items: Desk["items"], now: number) {
+export async function collect(items: Desk["items"], now: number, limit = 3) {
   let checked = 0;
-  const rows = await Promise.all(
-    sources.map(async (source) => {
+  const rows = await Promise.all([
+    ...feeds.map(async (feed) => {
+      try {
+        const res = await fetch(feed[1], {
+          signal: AbortSignal.timeout(6500),
+          next: { revalidate: 3600 },
+        });
+        if (!res.ok) return null;
+        const xml = await res.text();
+        if (!/<(rss|feed)\b/i.test(xml)) return null;
+        checked++;
+        return bulletin(feed, xml, now);
+      } catch {
+        return null;
+      }
+    }),
+    ...sources.map(async (source) => {
       try {
         const res = await fetch(
           "https://api.github.com/repos/" + source[0] + "/releases/latest",
@@ -112,9 +148,9 @@ export async function collect(items: Desk["items"], now: number) {
         return null;
       }
     }),
-  );
+  ]);
   if (!checked) throw Error("sources");
-  const selected = pick(rows, items);
+  const selected = pick(rows, items).slice(0, limit);
   const copies = await generate(selected);
   return {
     checked,

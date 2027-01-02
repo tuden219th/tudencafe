@@ -190,3 +190,20 @@ test("pause, daily dedup, save, skip, restore, explicit approval and single publ
   assert.equal(posts[0].title, copy.title);
   assert.ok(posts[0].content.endsWith(draft.url));
 });
+test("RSS and Atom accept fresh vendor links only and deduplicate by slug", () => {
+  const apple = core.feeds[0],
+    now = Date.parse("2027-01-02T00:00:00Z");
+  const url = "https://www.apple.com/newsroom/iphone/";
+  const rss = `<item><title><![CDATA[iPhone]]></title><pubDate>2027-01-01</pubDate><link>${url}</link></item>`;
+  const row = core.bulletin(apple, rss, now);
+  assert.equal(row.url, url);
+  assert.equal(
+    core.bulletin(apple, rss.replace("www.apple.com", "example.org"), now),
+    null,
+  );
+  assert.equal(core.bulletin(apple, rss, now + 15 * 86400000), null);
+  assert.equal(core.bulletin(apple, rss, now - 2 * 86400000), null);
+  const atom = `<entry><title>iPhone</title><updated>2027-01-01</updated><link href="${url}?utm_source=test"/></entry>`;
+  assert.equal(core.bulletin(apple, atom, now).slug, row.slug);
+  assert.deepEqual(core.pick([row], [row]), []);
+});

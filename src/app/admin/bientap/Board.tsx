@@ -2,7 +2,13 @@
 import Link from "next/link";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase/client";
-import { day, sources, type Desk, type Draft } from "@/lib/editorial/core";
+import {
+  day,
+  sources,
+  feeds,
+  type Desk,
+  type Draft,
+} from "@/lib/editorial/core";
 import s from "./desk.module.css";
 type Data = Desk & { active: boolean; today: string };
 const tabs = {
@@ -71,7 +77,7 @@ function Editor({
     <article>
       <div className={s.bar}>
         <b>
-          {item.name} · {item.version}
+          {item.name} · {item.publisher || item.version}
         </b>
         <span>
           {item.ai ? "Bản nháp AI" : "Bản theo mẫu"} ·{" "}
@@ -297,7 +303,7 @@ export default function Board() {
                     " · Đọc được " +
                     data.run.checked +
                     "/" +
-                    sources.length +
+                    (data.run.total || sources.length) +
                     " nguồn · " +
                     data.run.count +
                     " bản nháp (" +
@@ -307,6 +313,16 @@ export default function Board() {
               </p>
               <details>
                 <summary>Nguồn đang theo dõi</summary>
+                {feeds.map(([name, url]) => (
+                  <a
+                    key={url}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {name} ↗
+                  </a>
+                ))}
                 {sources.map(([repo, name]) => (
                   <a
                     href={"https://github.com/" + repo + "/releases"}

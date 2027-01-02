@@ -1,3 +1,5 @@
+import { Schema } from "../../Schema";
+import { firstEdition } from "../../catalog";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { stories } from "../../stories";
@@ -21,6 +23,8 @@ export async function generateMetadata(props: Props) {
       title,
       description,
       type: "article",
+      publishedTime: firstEdition,
+      locale: "vi_VN",
       url,
       images: ["/og-image.jpg"],
     },
@@ -37,6 +41,13 @@ export default async function Read(props: Props) {
           </Link>
           <Link href="/congnghe">← Công nghệ</Link>
         </header>
+        <Schema
+          title={p.title}
+          href={"/congnghe/doc/" + p.slug}
+          date={firstEdition}
+          description={p.summary}
+          source={p.url}
+        />
         <article>
           <div className={s.meta}>
             <b>{p.topic}</b>

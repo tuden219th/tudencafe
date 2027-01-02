@@ -1,9 +1,12 @@
+import { Schema } from "../Schema";
+import { cache } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import {coverArt} from "../covers";
-import {Art} from "../Art";
+import { coverArt } from "../covers";
+import s from "../tech.module.css";
+import { Art } from "../Art";
 import Link from "next/link";
 
 type PageProps = {
@@ -12,8 +15,7 @@ type PageProps = {
   }>;
 };
 
-
-async function getPost(slug: string) {
+const getPost = cache(async (slug: string) => {
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -25,18 +27,14 @@ async function getPost(slug: string) {
     .single();
 
   return data;
-}
-
-
+});
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-
   const { slug } = await params;
 
   const post = await getPost(slug);
-
 
   if (!post) {
     return {
@@ -44,41 +42,28 @@ export async function generateMetadata({
     };
   }
 
-
-  const url =
-    `https://tudencafe.com/congnghe/${post.slug}`;
-
+  const url = `https://tudencafe.com/congnghe/${post.slug}`;
 
   return {
-    title:
-      post.seo_title ||
-      post.title,
+    title: post.seo_title || post.title,
 
-
-    description:
-      post.seo_description ||
-      post.excerpt,
-
+    description: post.seo_description || post.excerpt,
 
     alternates: {
-      canonical:
-        post.canonical_url ||
-        url,
+      canonical: post.canonical_url || url,
     },
 
-
     openGraph: {
-      title:
-        post.seo_title ||
-        post.title,
+      title: post.seo_title || post.title,
 
-      description:
-        post.seo_description ||
-        post.excerpt,
+      description: post.seo_description || post.excerpt,
 
       url,
 
       type: "article",
+      publishedTime: post.published_at || undefined,
+      modifiedTime: post.updated_at || undefined,
+      locale: "vi_VN",
 
       images: [
         {
@@ -86,176 +71,99 @@ export async function generateMetadata({
             (!coverArt(post.cover_image) && post.cover_image) ||
             "https://tudencafe.com/og-image.jpg",
 
-          width:1200,
-          height:630,
-
-          alt:post.title,
+          alt: post.title,
         },
       ],
     },
 
+    twitter: {
+      card: "summary_large_image",
 
-    twitter:{
-      card:"summary_large_image",
+      title: post.title,
 
-      title:
-        post.title,
+      description: post.excerpt,
 
-      description:
-        post.excerpt,
-
-      images:[
+      images: [
         (!coverArt(post.cover_image) && post.cover_image) ||
-        "https://tudencafe.com/og-image.jpg"
+          "https://tudencafe.com/og-image.jpg",
       ],
     },
   };
 }
 
-
-
-export default async function ArticlePage({
-  params,
-}: PageProps) {
-
-
+export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params;
 
-
   const post = await getPost(slug);
-
 
   if (!post) {
     notFound();
   }
 
-
-
-  const articleSchema = {
-
-    "@context":"https://schema.org",
-
-    "@type":"Article",
-
-
-    headline:
-      post.title,
-
-
-    description:
-      post.excerpt,
-
-
-    image:[
-      (!coverArt(post.cover_image) && post.cover_image) || "https://tudencafe.com/og-image.jpg"
-    ],
-
-
-    author:{
-      "@type":"Person",
-
-      name:
-        post.author ||
-        "Từ Đến Coffee",
-    },
-
-
-    publisher:{
-      "@type":"Organization",
-
-      name:"Từ Đến Coffee",
-
-      logo:{
-        "@type":"ImageObject",
-
-        url:
-        "https://tudencafe.com/images/logo.png",
-      },
-    },
-
-
-    datePublished:
-      post.published_at,
-
-
-    dateModified:
-      post.updated_at,
-
-
-    mainEntityOfPage:{
-      "@type":"WebPage",
-
-      "@id":
-      `https://tudencafe.com/congnghe/${post.slug}`,
-    },
-  };
-
-
-
   return (
     <>
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html:
-          JSON.stringify(articleSchema).replace(/</g, "\\u003c"),
-        }}
-      />
-
-
+      {" "}
+      <Schema
+        title={post.title}
+        description={post.excerpt || post.seo_description}
+        date={post.published_at}
+        modified={post.updated_at}
+        author={post.author}
+        href={post.canonical_url || "/congnghe/" + post.slug}
+        image={coverArt(post.cover_image) ? undefined : post.cover_image}
+      />{" "}
       <article
-        className="
-          mx-auto
-          max-w-4xl
-          px-6
-          py-12
-        "
+        className={s.read}
+        style={{
+          paddingTop: 32,
+          width: "min(92%,730px)",
+          overflowWrap: "anywhere",
+        }}
       >
-
-
-        <Link href="/congnghe" style={{display:"inline-block",marginBottom:20}}>← Công nghệ</Link>
+        <Link
+          href="/congnghe"
+          style={{ display: "inline-block", marginBottom: 20 }}
+        >
+          ← Công nghệ
+        </Link>
         {coverArt(post.cover_image) ? (
-          <div style={{aspectRatio:"2.1",marginBottom:24,borderRadius:18,overflow:"hidden"}}>
+          <div
+            style={{
+              aspectRatio: "2.1",
+              marginBottom: 24,
+              borderRadius: 18,
+              overflow: "hidden",
+            }}
+          >
             <Art art={coverArt(post.cover_image)!} />
           </div>
-        ) : post.cover_image && (
-
-          <div
-            className="
+        ) : (
+          post.cover_image && (
+            <div
+              className="
               relative
               mb-8
               aspect-[16/9]
               overflow-hidden
               rounded-2xl
             "
-          >
+            >
+              <Image
+                src={post.cover_image}
 
-            <Image
+                alt={post.title}
 
-              src={post.cover_image}
+                fill
 
-              alt={post.title}
+                className="object-cover"
 
-              fill
-
-              className="object-cover"
-
-              priority
-
-            />
-
-          </div>
-
+                priority
+              />
+            </div>
+          )
         )}
 
-
-
-        <div className="mb-3 text-sm text-blue-600">
-          {post.category}
-        </div>
-
-
+        <div className="mb-3 text-sm text-blue-600">{post.category}</div>
 
         <h1
           className="
@@ -268,8 +176,6 @@ export default async function ArticlePage({
           {post.title}
         </h1>
 
-
-
         <div
           className="
             mb-10
@@ -277,23 +183,15 @@ export default async function ArticlePage({
             text-neutral-500
           "
         >
-
           {post.author}
 
           {" • "}
 
           {post.published_at &&
-            new Date(
-              post.published_at
-            ).toLocaleDateString("vi-VN")
-          }
-
+            new Date(post.published_at).toLocaleDateString("vi-VN")}
         </div>
 
-
-
         {post.excerpt && (
-
           <p
             className="
               mb-8
@@ -304,10 +202,7 @@ export default async function ArticlePage({
           >
             {post.excerpt}
           </p>
-
         )}
-
-
 
         <div
           className="
@@ -317,18 +212,36 @@ export default async function ArticlePage({
             whitespace-pre-line
           "
         >
-
-          {String(post.content).split("\n").map((line,i,lines)=>(
-            <span key={i}>{/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/tag\/[\w.%+-]+$/.test(line)
-              ? <a style={{color:"#16594b",textDecoration:"underline"}} href={line} target="_blank" rel="noopener noreferrer">Xem ghi chú phát hành gốc ↗</a>
-              : line}{i<lines.length-1?"\n":""}</span>
-          ))}
-
+          {String(post.content)
+            .split("\n")
+            .map((line, i, lines) => (
+              <span key={i}>
+                {/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases\/tag\/[\w.%+-]+$/.test(
+                  line,
+                ) ||
+                /^https:\/\/(?:www\.apple\.com|blog\.google|news\.samsung\.com|blogs\.windows\.com|openai\.com)\/[^\s]+$/.test(
+                  line,
+                ) ? (
+                  <a
+                    style={{ color: "#16594b", textDecoration: "underline" }}
+                    href={line}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Xem nguồn gốc ↗
+                  </a>
+                ) : (
+                  line
+                )}
+                {i < lines.length - 1 ? "\n" : ""}
+              </span>
+            ))}
         </div>
 
-
+        <Link className={s.source} href="/congnghe">
+          Đọc thêm bài công nghệ →
+        </Link>
       </article>
-
     </>
   );
 }
