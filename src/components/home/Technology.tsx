@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { EditorialPicture } from "@/components/technology/EditorialPicture";
 import { ArrowUpRight, MoveRight } from "lucide-react";
 import { catalog } from "@/app/congnghe/catalog";
 import { Art } from "@/app/congnghe/Art";
@@ -25,12 +25,13 @@ export default async function Technology() {
             <Link key={p.href} href={p.href} prefetch={false}>
               <div className={s.cover}>
                 {p.cover ? (
-                  <Image
+                  <EditorialPicture
                     src={p.cover}
-                    alt=""
-                    fill
+                    title={p.title}
+                    category={p.topic}
+                    slug={p.href}
                     sizes="(max-width:700px) 92vw,380px"
-                    style={{ objectFit: "cover" }}
+                    decorative
                   />
                 ) : (
                   <Art

@@ -1,4 +1,5 @@
 "use client";
+import { CoverPicker } from "../CoverPicker";
 import SeoPanel from "../SeoPanel";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -171,6 +172,7 @@ export default function PostEditor({ id }: { id?: string }) {
       </p>
       {preview ? (
         <article className={s.preview}>
+          <CoverPicker post={form} />
           <small>
             {form.category} · {form.author}
           </small>
@@ -240,6 +242,10 @@ export default function PostEditor({ id }: { id?: string }) {
               onChange={(e) => change({ content: e.target.value })}
             />
           </label>
+          <CoverPicker
+            post={form}
+            onPick={(cover_image) => change({ cover_image })}
+          />
           <SeoPanel form={form} apply={change} />
           <details>
             <summary>Tùy chọn · đường dẫn, ảnh bìa và SEO</summary>

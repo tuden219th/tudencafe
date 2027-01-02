@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
+import { EditorialPicture } from "@/components/technology/EditorialPicture";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Bookmark, Search, ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Art } from "./Art";
@@ -100,12 +100,17 @@ export default function Feed({
         <Link href={p.href} prefetch={false}>
           <div className={s.picture}>
             {p.cover ? (
-              <Image
+              <EditorialPicture
                 src={p.cover}
-                alt=""
-                fill
-                sizes="(max-width: 650px) 35vw, 380px"
-                style={{ objectFit: "cover" }}
+                title={p.title}
+                category={p.topic}
+                slug={p.href}
+                sizes={
+                  kind === s.hero
+                    ? "(max-width: 800px) 92vw, 700px"
+                    : "(max-width: 650px) 35vw, 380px"
+                }
+                decorative
               />
             ) : (
               <Art art={p.art || "chip"} />
@@ -138,7 +143,9 @@ export default function Feed({
             Từ Đến
           </Link>
           <h1>Công nghệ</h1>
-          <Link className={s.manage} href="/admin/cms">Quản trị</Link>
+          <Link className={s.manage} href="/admin/cms">
+            Quản trị
+          </Link>
           <Link className={s.back} href="/">
             <ArrowLeft size={16} /> Trang chủ
           </Link>
@@ -230,7 +237,9 @@ export default function Feed({
           </div>
         </div>
         <footer className={s.foot}>
-          Từ Đến Coffee · 219 Tô Hiệu, Hà Nội<Link href="/admin/cms">Đăng nhập quản trị</Link><a href="#">Về đầu trang ↑</a>
+          Từ Đến Coffee · 219 Tô Hiệu, Hà Nội
+          <Link href="/admin/cms">Đăng nhập quản trị</Link>
+          <a href="#">Về đầu trang ↑</a>
         </footer>
       </div>
     </main>

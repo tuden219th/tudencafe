@@ -2,12 +2,12 @@ import { Related } from "../Related";
 import { Schema } from "../Schema";
 import { cache } from "react";
 import type { Metadata } from "next";
-import Image from "next/image";
+import { EditorialPicture } from "@/components/technology/EditorialPicture";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { coverArt } from "../covers";
+import { coverFor } from "@/lib/editorial/illustrations";
 import s from "../tech.module.css";
-import { Art } from "../Art";
+
 import Link from "next/link";
 
 type PageProps = {
@@ -68,9 +68,7 @@ export async function generateMetadata({
 
       images: [
         {
-          url:
-            (!coverArt(post.cover_image) && post.cover_image) ||
-            "/chia-se/congnghe/" + post.slug,
+          url: coverFor(post),
 
           alt: post.title,
         },
@@ -84,10 +82,7 @@ export async function generateMetadata({
 
       description: post.excerpt,
 
-      images: [
-        (!coverArt(post.cover_image) && post.cover_image) ||
-          "/chia-se/congnghe/" + post.slug,
-      ],
+      images: [coverFor(post)],
     },
   };
 }
@@ -111,10 +106,7 @@ export default async function ArticlePage({ params }: PageProps) {
         modified={post.updated_at}
         author={post.author}
         href={post.canonical_url || "/congnghe/" + post.slug}
-        image={
-          (!coverArt(post.cover_image) && post.cover_image) ||
-          "/chia-se/congnghe/" + post.slug
-        }
+        image={coverFor(post)}
       />{" "}
       <article
         className={s.read}
@@ -130,42 +122,24 @@ export default async function ArticlePage({ params }: PageProps) {
         >
           ← Công nghệ
         </Link>
-        {coverArt(post.cover_image) ? (
-          <div
-            style={{
-              aspectRatio: "2.1",
-              marginBottom: 24,
-              borderRadius: 18,
-              overflow: "hidden",
-            }}
-          >
-            <Art art={coverArt(post.cover_image)!} />
-          </div>
-        ) : (
-          post.cover_image && (
-            <div
-              className="
-              relative
-              mb-8
-              aspect-[16/9]
-              overflow-hidden
-              rounded-2xl
-            "
-            >
-              <Image
-                src={post.cover_image}
-
-                alt={post.title}
-
-                fill
-
-                className="object-cover"
-
-                priority
-              />
-            </div>
-          )
-        )}
+        <div
+          style={{
+            position: "relative",
+            aspectRatio: "16/9",
+            marginBottom: 24,
+            borderRadius: 18,
+            overflow: "hidden",
+          }}
+        >
+          <EditorialPicture
+            src={coverFor(post)}
+            title={post.title}
+            slug={post.slug}
+            category={post.category}
+            sizes="(max-width:800px) 92vw,730px"
+            lead
+          />
+        </div>
 
         <div className="mb-3 text-sm text-blue-600">{post.category}</div>
 

@@ -1,10 +1,13 @@
 "use client";
+import { EditorialPicture } from "@/components/technology/EditorialPicture";
+import { coverFor } from "@/lib/editorial/illustrations";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { PenLine, ClipboardCheck, Files } from "lucide-react";
 import { cmsRequest } from "../request";
 import s from "../cms.module.css";
 type Row = {
+  cover_image: string | null;
   id: string;
   slug: string;
   title: string;
@@ -104,6 +107,27 @@ export default function Dashboard() {
         list.map((p) => (
           <div className={s.row} key={p.id}>
             <Link href={"/admin/posts/new?id=" + encodeURIComponent(p.id)}>
+              <span
+                style={{
+                  position: "relative",
+                  float: "left",
+                  width: "clamp(82px,20vw,132px)",
+                  aspectRatio: "1.6",
+                  overflow: "hidden",
+                  borderRadius: 10,
+                  marginRight: 14,
+                  marginBottom: 6,
+                }}
+              >
+                <EditorialPicture
+                  src={coverFor(p)}
+                  title={p.title}
+                  slug={p.slug}
+                  category={p.category}
+                  sizes="132px"
+                  decorative
+                />
+              </span>
               <small>
                 {p.status === "draft" ? "BẢN NHÁP" : "ĐÃ ĐĂNG"} · {p.category}{" "}
                 {p.updated_at &&

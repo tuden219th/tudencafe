@@ -1,0 +1,53 @@
+.box,
+.compact {
+  margin: 16px 0;
+  min-width: 0;
+}
+.compact {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.frame {
+  width: min(100%, 520px);
+  position: relative;
+  aspect-ratio: 16/9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e6eee9;
+}
+.compact .frame {
+  width: min(100%, 180px);
+}
+.box label,
+.compact label {
+  min-width: 0;
+  flex: 1 1 260px;
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  color: #23483b;
+}
+.box select,
+.compact select {
+  font: inherit;
+  font-weight: 400;
+  display: block;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #b7ccc4;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 100%;
+  background: #fff;
+  text-overflow: ellipsis;
+}
+@media (max-width: 560px) {
+  .compact .frame {
+    width: 100%;
+  }
+  .compact {
+    gap: 6px;
+  }
+}

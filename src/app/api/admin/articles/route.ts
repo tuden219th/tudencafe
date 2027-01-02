@@ -54,7 +54,7 @@ export async function GET(req: Request) {
   }
   const { data, error } = await db
     .from("posts")
-    .select("id,title,slug,status,updated_at,category")
+    .select("id,title,slug,status,updated_at,category,cover_image")
     .eq("is_deleted", false)
     .in("status", ["draft", "published"])
     .order("updated_at", { ascending: false });

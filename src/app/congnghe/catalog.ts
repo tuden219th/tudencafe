@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { unstable_cache } from "next/cache";
 import { stories } from "./stories";
-import { coverArt } from "./covers";
+import { coverFor } from "@/lib/editorial/illustrations";
 import type { Card } from "./Feed";
 export const firstEdition = "2027-01-01T00:00:00+07:00";
 const guides = stories.map(({ slug, title, topic, summary, art }) => ({
@@ -51,8 +51,7 @@ const archive = unstable_cache(
           title: p.title,
           topic: p.category || "Công nghệ",
           summary: p.excerpt || "",
-          cover: coverArt(p.cover_image) ? undefined : p.cover_image,
-          art: coverArt(p.cover_image),
+          cover: coverFor(p),
           published: time,
           modified: p.updated_at || p.published_at,
           canonical: p.canonical_url,
@@ -68,7 +67,7 @@ const archive = unstable_cache(
     }
     return entries;
   },
-  ["published-technology-v1"],
+  ["published-technology-v2"],
   { revalidate: 300, tags: ["technology"] },
 );
 export async function catalog(strict = false): Promise<Entry[]> {

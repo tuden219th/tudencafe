@@ -1,3 +1,4 @@
+import { choices, automatic } from "./illustrations";
 import { z } from "zod";
 export const sources = [
   [
@@ -263,6 +264,10 @@ export function bulletin(
   return entries.sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
 }
 export const fields = z.object({
+  cover_image: z
+    .string()
+    .refine((v) => !v || choices.some((x) => x.src === v))
+    .optional(),
   title: z.string().trim().min(12).max(145),
   excerpt: z.string().trim().min(30).max(300),
   content: z.string().trim().min(150).max(7000),
@@ -349,6 +354,9 @@ export function article(d: Draft, copy: Copy) {
   const when = day(Date.parse(d.date)).split("-").reverse().join("/");
   return {
     ...copy,
+    cover_image:
+      (copy.cover_image ?? d.cover_image) ||
+      automatic({ ...d, title: copy.title }),
     slug: d.slug,
     category: d.category,
     author: "Từ Đến Coffee",

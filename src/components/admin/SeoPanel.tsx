@@ -68,8 +68,10 @@ export default function SeoPanel({
       "Đường dẫn gọn, không dấu",
     ],
     [
-      !!f.cover_image,
-      "Ảnh bìa riêng · nếu trống sẽ dùng thẻ tiêu đề khi chia sẻ",
+      !!(f.cover_image || f.title.trim()),
+      f.cover_image
+        ? "Đã chọn ảnh minh họa"
+        : "Dùng ảnh minh họa tự động theo chủ đề",
     ],
     [
       !!source || /^https?:\/\/\S+$/m.test(f.content),

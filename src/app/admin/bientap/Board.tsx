@@ -1,4 +1,5 @@
 "use client";
+import { CoverPicker } from "@/components/admin/CoverPicker";
 import SeoPanel from "@/components/admin/SeoPanel";
 import Link from "next/link";
 import { useState, useCallback, useEffect, useRef } from "react";
@@ -32,7 +33,10 @@ function Editor({
   const [excerpt, setExcerpt] = useState(item.excerpt);
   const [content, setContent] = useState(item.content);
   const [confirmed, check] = useState(false);
+  const [cover_image, selectCover] = useState(item.cover_image || "");
+  const post = { ...item, title, cover_image };
   const dirty =
+    cover_image !== (item.cover_image || "") ||
     title !== item.title ||
     excerpt !== item.excerpt ||
     content !== item.content;
@@ -62,7 +66,7 @@ function Editor({
         action,
         slug: item.slug,
         revision: item.revision,
-        copy: { title, excerpt, content },
+        copy: { title, excerpt, content, cover_image },
         confirmed,
       },
       action === "publish"
@@ -85,6 +89,7 @@ function Editor({
           {date(day(Date.parse(item.created)))}
         </span>
       </div>
+      <CoverPicker compact post={post} />
       <h2>{title}</h2>
       <p>{excerpt}</p>
       <a href={item.url} target="_blank" rel="noopener noreferrer">
@@ -109,6 +114,13 @@ function Editor({
                 check(false);
             }}
           >
+            <CoverPicker
+              post={post}
+              onPick={(v) => {
+                selectCover(v);
+                check(false);
+              }}
+            />
             <label>
               Tiêu đề
               <input
@@ -138,8 +150,7 @@ function Editor({
             <SeoPanel
               source={item.url}
               form={{
-                ...item,
-                title,
+                ...post,
                 excerpt,
                 content,
                 seo_description: excerpt.slice(0, 160),
@@ -150,6 +161,7 @@ function Editor({
                 Xem trước · {content.trim().split(/\s+/).filter(Boolean).length}{" "}
                 từ
               </summary>
+              <CoverPicker post={post} />
               <h2>{title}</h2>
               <strong>{excerpt}</strong>
               <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>

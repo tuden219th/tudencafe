@@ -24,7 +24,8 @@ function unit(name, dependencies = {}) {
   });
   return out;
 }
-const core = unit("core");
+const art = unit("illustrations");
+const core = unit("core", { "./illustrations": art });
 test("CMS verifies the session and only accepts the matching admin profile", async () => {
   const db = {
     auth: {
@@ -173,7 +174,10 @@ test("pause, daily dedup, save, skip, restore, explicit approval and single publ
   await update({ action: "run" });
   assert.equal(runs, 1);
   const copy = { ...core.baseline(make()), title: "Bài thử đã qua chỉnh sửa" };
-  const obj = { slug: draft.slug, copy };
+  const obj = {
+    slug: draft.slug,
+    copy: { ...copy, cover_image: art.picture("notes") },
+  };
   await update({ ...obj, action: "save", revision: 1 });
   await update({ action: "run" });
   assert.equal(retries, 1);
@@ -188,6 +192,7 @@ test("pause, daily dedup, save, skip, restore, explicit approval and single publ
   await assert.rejects(update(valid));
   assert.equal(posts.length, 1);
   assert.equal(posts[0].title, copy.title);
+  assert.equal(posts[0].cover_image, art.picture("notes"));
   assert.ok(posts[0].content.endsWith(draft.url));
 });
 test("RSS and Atom accept fresh vendor links only and deduplicate by slug", () => {
@@ -206,4 +211,30 @@ test("RSS and Atom accept fresh vendor links only and deduplicate by slug", () =
   const atom = `<entry><title>iPhone</title><updated>2027-01-01</updated><link href="${url}?utm_source=test"/></entry>`;
   assert.equal(core.bulletin(apple, atom, now).slug, row.slug);
   assert.deepEqual(core.pick([row], [row]), []);
+});
+
+test("covers match topics, keep custom images and reject unlisted automatic choices", () => {
+  for (const [slug, key] of [
+    ["cap-nhat-powertoys-47", "windows"],
+    ["cap-nhat-obs-studio-100", "studio"],
+    ["goc-samsung-odyssey", "monitor"],
+    ["goc-google-gemini", "ai"],
+    ["cap-nhat-joplin-7", "notes"],
+  ]) {
+    const subject = { slug, title: "Bài viết mới" };
+    const src = art.coverFor(subject);
+    assert.equal(src, art.picture(key));
+    assert.ok(
+      readFileSync(new URL("../public" + src, import.meta.url)).length > 10000,
+    );
+    assert.equal(
+      art.coverFor({ ...subject, cover_image: "/images/example.jpg" }),
+      "/images/example.jpg",
+    );
+  }
+  assert.equal(
+    core.fields.shape.cover_image.safeParse("https://example.com/photo")
+      .success,
+    false,
+  );
 });
