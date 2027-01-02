@@ -5,6 +5,7 @@ import Script from "next/script";
 import { parseReport, priority, period, type Result } from "@/lib/searchReport";
 import s from "../cms.module.css";
 import a from "./report.module.css";
+import Daily from "./Daily";
 const client_id = process.env.NEXT_PUBLIC_GSC_CLIENT_ID;
 type Google = {
   accounts: {
@@ -154,6 +155,7 @@ export default function Page() {
           Hồ sơ quán ↗
         </a>
       </div>
+      <Daily />
       <details className={a.box}>
         <summary style={{ cursor: "pointer", fontWeight: 700 }}>
           Thông tin đối chiếu Google Maps và Search Console
