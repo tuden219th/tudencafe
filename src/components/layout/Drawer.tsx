@@ -354,7 +354,7 @@ export default function Drawer({
                 text-[#3B2416]
               "
             >
-              219 Tô Hiệu, Hà Nội
+              <a href="/menu#lien-he">219 Tô Hiệu hoặc số 2 ngõ 215 Tô Hiệu ↗</a>
             </p>
 
             <p

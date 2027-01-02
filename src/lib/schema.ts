@@ -1,3 +1,4 @@
+import { hours, cafeDescription, phoneNumbers } from "./cafe";
 export const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -14,7 +15,7 @@ export const organizationSchema = {
   description:
     "Từ Đến Cafe là quán cà phê tại 219 Tô Hiệu, Nghĩa Đô, Hà Nội. Không gian dành cho học tập, làm việc và kết nối.",
 
-  telephone: ["+84972516250", "+84981815219"],
+  telephone: phoneNumbers,
 
   email: "hello@tudencafe.com",
 
@@ -63,11 +64,16 @@ export const cafeSchema = {
 
   url: "https://tudencafe.com",
 
-  telephone: ["+84972516250", "+84981815219"],
+  telephone: phoneNumbers,
 
+  description: cafeDescription,
   servesCuisine: "Coffee",
 
-  geo: { "@type": "GeoCoordinates", latitude: 21.041462, longitude: 105.7930035 },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: 21.041462,
+    longitude: 105.7930035,
+  },
   hasMenu: "https://tudencafe.com/menu",
   hasMap: "https://maps.app.goo.gl/QMD2MBb9AGcSVPUx9",
   "@id": "https://tudencafe.com/#cafe",
@@ -85,9 +91,9 @@ export const cafeSchema = {
       "Sunday",
     ],
 
-    opens: "07:00",
+    opens: hours.opens,
 
-    closes: "22:00",
+    closes: hours.closes,
   },
 
   address: {

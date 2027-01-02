@@ -32,7 +32,11 @@ export default function Traffic() {
       if (!e.isTrusted || !(e.target instanceof Element)) return;
       const link = e.target.closest("a")?.getAttribute("href") || "";
       if (link.startsWith("tel:")) send("call");
-      if (link.startsWith("https://maps.app.goo.gl/")) send("map");
+      if (
+        link.startsWith("https://maps.app.goo.gl/") ||
+        link.startsWith("https://www.google.com/maps/dir/")
+      )
+        send("map");
     }
     const id = setTimeout(view, 350);
     document.addEventListener("visibilitychange", view);

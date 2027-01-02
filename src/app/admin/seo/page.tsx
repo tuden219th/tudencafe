@@ -1,4 +1,5 @@
 "use client";
+import { schedule, entrances, phones } from "@/lib/cafe";
 import { useState } from "react";
 import Script from "next/script";
 import { parseReport, priority, period, type Result } from "@/lib/searchReport";
@@ -166,8 +167,10 @@ export default function Page() {
             Xem ghim Từ Đến trên Google Maps ↗
           </a>
         </p>
-        <p>219 Tô Hiệu, Nghĩa Đô, Hà Nội · Mở hằng ngày 07:00 – 22:00</p>
-        <p>0972 516 250 · 0981 815 219</p>
+        <p>
+          {entrances} · Mở hằng ngày {schedule}
+        </p>
+        <p>{phones.join(" · ")}</p>
         <p>Đường dẫn thực đơn cho hồ sơ quán</p>
         <input
           readOnly

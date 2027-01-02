@@ -1,3 +1,4 @@
+import { cafeDescription } from "@/lib/cafe";
 import Traffic from "@/components/Traffic";
 import type { Metadata, Viewport } from "next";
 import { Montserrat, Dancing_Script } from "next/font/google";
@@ -38,8 +39,7 @@ export const metadata: Metadata = {
     template: "%s | Từ Đến Coffee",
   },
 
-  description:
-    "Xem menu, giá đồ uống và đường đến Từ Đến Coffee ở 219 Tô Hiệu, Nghĩa Đô, khu vực Cầu Giấy, Hà Nội. Quán mở cửa hằng ngày từ 7h đến 22h.",
+  description: cafeDescription,
 
   alternates: {
     canonical: "https://tudencafe.com/",
@@ -67,8 +67,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Từ Đến Coffee – Cà phê tại 219 Tô Hiệu, Nghĩa Đô, Hà Nội",
 
-    description:
-      "Xem menu, giá đồ uống và đường đến Từ Đến Coffee ở 219 Tô Hiệu, Nghĩa Đô, khu vực Cầu Giấy, Hà Nội. Quán mở cửa hằng ngày từ 7h đến 22h.",
+    description: cafeDescription,
 
     url: "https://tudencafe.com",
 

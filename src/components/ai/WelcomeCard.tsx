@@ -1,4 +1,5 @@
 "use client";
+import {schedule} from "@/lib/cafe";
 
 import { motion } from "framer-motion";
 import { Coffee, Croissant, Wifi, MapPin, Sparkles, ChevronRight } from "lucide-react";
@@ -29,7 +30,7 @@ const SUGGESTIONS = [
   {
     icon: MapPin,
     title: "Địa chỉ & Giờ mở cửa",
-    subtitle: "219 Tô Hiệu • 7:00 - 22:00 hàng ngày",
+    subtitle: "219 Tô Hiệu hoặc số 2 ngõ 215 • " + schedule,
     prompt: "Địa chỉ cụ thể của quán Từ Đến ở đâu và quán mở cửa đến mấy giờ?",
   },
 ];

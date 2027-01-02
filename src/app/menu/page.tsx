@@ -1,3 +1,4 @@
+import { schedule, directions, phones } from "@/lib/cafe";
 import { Invitation } from "./Invitation";
 import Link from "next/link";
 import { menu } from "@/data/menu";
@@ -75,11 +76,23 @@ export default function Page() {
       ))}
       <footer id="lien-he">
         <h2>Ghé Từ Đến</h2>
-        <p>219 Tô Hiệu, Nghĩa Đô, Hà Nội · 07:00 – 22:00 hằng ngày</p>
-        <nav>
-          <a href="https://maps.app.goo.gl/QMD2MBb9AGcSVPUx9">Chỉ đường ↗</a>
-          <a href="tel:0972516250">0972 516 250</a>
-          <a href="tel:0981815219">0981 815 219</a>
+        <p>Mở cửa hằng ngày {schedule}</p>
+        <p>
+          Quán có hai lối vào ở Nghĩa Đô, Hà Nội. Chọn lối gần bạn để mở bản đồ.
+        </p>
+        <nav aria-label="Chỉ đường đến hai lối vào">
+          {directions.map((d) => (
+            <a key={d.url} href={d.url}>
+              {d.label} ↗
+            </a>
+          ))}
+        </nav>
+        <nav aria-label="Gọi cho quán">
+          {phones.map((p) => (
+            <a key={p} href={"tel:" + p.replaceAll(" ", "")}>
+              {p}
+            </a>
+          ))}
         </nav>
       </footer>
       <Link href="/coffee">Tìm hiểu cách chọn cà phê →</Link>

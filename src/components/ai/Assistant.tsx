@@ -1,4 +1,5 @@
 "use client";
+import {schedule,entrances} from "@/lib/cafe";
 
 import { useRef, useState } from "react";
 import { v4 as uuid } from "uuid";
@@ -16,7 +17,7 @@ Mình có thể hỗ trợ bạn tìm hiểu nhanh:
 - ☕ **Tư vấn đồ uống**: Espresso, Americano, Latte Art, Trà, Bánh...
 - 🥐 **Menu bánh & ăn nhẹ**: Bánh ngọt, bánh mì, donut hôm nay
 - 📶 **Không gian quán**: Chỗ ngồi yên tĩnh làm việc, ổ cắm & wifi
-- 📍 **Địa chỉ & giờ mở**: 219 Tô Hiệu, mở cửa 7:00 - 22:00
+- 📍 **Địa chỉ & giờ mở**: ${entrances}, mở cửa ${schedule}
 
 Bạn muốn khám phá điều gì cùng Từ Đến hôm nay?`,
 };

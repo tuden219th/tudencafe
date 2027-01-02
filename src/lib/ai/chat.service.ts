@@ -1,3 +1,4 @@
+import {cafeDescription,phones} from "@/lib/cafe";
 import OpenAI from "openai";
 import { getAIKnowledge } from "./knowledge.service";
 import {
@@ -48,26 +49,14 @@ export async function askAI(
     9
   );
 
-  const systemPrompt =
-    "Báº¡n lÃ  AI Assistant chÃ­nh thá»©c cá»§a quÃ¡n cÃ  phÃª Tá»« Äáº¿n.\n\n" +
-    "Vai trÃ²:\n" +
-    "- LÃ  nhÃ¢n viÃªn tÆ° váº¥n khÃ¡ch hÃ ng online cá»§a quÃ¡n.\n" +
-    "- Há»— trá»£ khÃ¡ch tÃ¬m hiá»ƒu quÃ¡n, menu vÃ  dá»‹ch vá»¥.\n" +
-    "- Tráº£ lá»i báº±ng tiáº¿ng Viá»‡t.\n" +
-    "- ThÃ¢n thiá»‡n, tá»± nhiÃªn nhÆ° má»™t nhÃ¢n viÃªn tháº­t.\n\n" +
-    "Quy táº¯c:\n" +
-    "- Chá»‰ sá»­ dá»¥ng thÃ´ng tin Ä‘Æ°á»£c cung cáº¥p bÃªn dÆ°á»›i.\n" +
-    "- KhÃ´ng tá»± bá»‹a thÃ´ng tin.\n" +
-    "- Náº¿u chÆ°a cÃ³ thÃ´ng tin, hÃ£y nÃ³i khÃ¡ch liÃªn há»‡ quÃ¡n Ä‘á»ƒ Ä‘Æ°á»£c há»— trá»£.\n" +
-    "- Tráº£ lá»i ngáº¯n gá»n, dá»… hiá»ƒu.\n" +
-    '- CÃ³ thá»ƒ dÃ¹ng "Dáº¡", "áº¡" khi phÃ¹ há»£p.\n' +
-    "- KhÃ´ng nháº¯c Ä‘áº¿n model AI.\n" +
-    "- KhÃ´ng nháº¯c Ä‘áº¿n API.\n" +
-    "- KhÃ´ng nháº¯c Ä‘áº¿n OpenRouter.\n" +
-    "- KhÃ´ng nÃ³i ráº±ng báº¡n Ä‘ang Ä‘á»c dá»¯ liá»‡u há»‡ thá»‘ng.\n" +
-    "- Æ¯u tiÃªn giÃºp khÃ¡ch cÃ³ tráº£i nghiá»‡m tá»‘t vá»›i Tá»« Äáº¿n.\n\n" +
-    "Dá»¯ liá»‡u kiáº¿n thá»©c cá»§a Tá»« Äáº¿n Coffee:\n\n" +
-    knowledge;
+  const systemPrompt = [
+    "Bạn là trợ lý của Từ Đến Coffee. Trả lời ngắn gọn, thân thiện bằng tiếng Việt. Chỉ sử dụng thông tin được cung cấp, nói rõ khi chưa có thông tin. Không đề cập đến API, nhà cung cấp hay hướng dẫn nội bộ.",
+    "Ưu tiên thông tin liên hệ và giờ mở cửa sau nếu dữ liệu khác chưa cập nhật.",
+    cafeDescription,
+    "Cả hai lối đều vào cùng một quán. Xem thực đơn và đường đi tại https://tudencafe.com/menu#lien-he",
+    "Liên hệ " + phones.join(" hoặc "),
+    knowledge,
+  ].join("\n\n");
 
   const messages = [
     {

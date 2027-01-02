@@ -1,3 +1,4 @@
+import { schedule, entrances, phones } from "@/lib/cafe";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -131,11 +132,16 @@ export default function AboutPage() {
           </h2>
 
           <div className="mt-8 space-y-4 text-lg">
-            <p>📍 219 Tô Hiệu, Nghĩa Đô, Cầu Giấy, Hà Nội</p>
+            <p>
+              📍 <Link href="/menu#lien-he">Hai lối vào · {entrances} ↗</Link>
+            </p>
 
-            <p>📞 0981 815 219</p>
+            <p>
+              📞{" "}
+              <a href={"tel:" + phones[0].replaceAll(" ", "")}>{phones[0]}</a>
+            </p>
 
-            <p>☕ Mở cửa mỗi ngày</p>
+            <p>☕ Mở cửa mỗi ngày {schedule}</p>
 
             <p>🌐 https://tudencafe.com</p>
           </div>
@@ -154,7 +160,7 @@ export default function AboutPage() {
         </p>
 
         <Link
-          href="/#menu"
+          href="/menu"
           className="mt-10 inline-flex rounded-full bg-[#C96A2B] px-8 py-4 text-white transition-all duration-300 hover:scale-105 hover:bg-[#b85d23]"
         >
           Xem Menu →

@@ -79,3 +79,18 @@
   padding: clamp(20px, 4vw, 40px);
   margin-bottom: 28px;
 }
+
+.page footer p {
+  color: inherit;
+  margin-top: 8px;
+}
+.page footer nav[aria-label="Gọi cho quán"] a {
+  color: #fff7e7;
+  background: transparent;
+  border-color: #ffffff55;
+  font-size: 13px;
+}
+.page footer nav a:focus-visible {
+  outline: 3px solid #ffbf79;
+  outline-offset: 3px;
+}

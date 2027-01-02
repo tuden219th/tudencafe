@@ -1,3 +1,6 @@
+import Image from "next/image";
+import logo from "../../../public/images/logo.png";
+import {schedule,entrances} from "@/lib/cafe";
 export default function Footer() {
   return (
     <footer
@@ -24,12 +27,13 @@ export default function Footer() {
 
         <div>
 
-          <img
-            src="/images/logo.png"
+          <Image
+            src={logo}
+            sizes="80px"
             alt="Từ Đến Coffee"
             loading="lazy"
             className="
-              h-20
+              h-20 w-auto
               mb-8
             "
           />
@@ -84,9 +88,7 @@ export default function Footer() {
 
             Từ Đến Coffee
             <br />
-            219 Tô Hiệu, Nghĩa Đô, Hà Nội
-            <br />
-            (Trước đây thuộc phường Dịch Vọng, Quận Cầu Giấy)
+            Hai lối vào · {entrances}
 
           </p>
 
@@ -132,7 +134,7 @@ export default function Footer() {
           >
             Mở cửa:
             <br />
-            07:00 - 22:00
+            {schedule}
           </p>
 
 
@@ -237,10 +239,9 @@ export default function Footer() {
                 transition
               "
             >
-              Google Maps
+              Google Maps · 219 Tô Hiệu
             </a>
-
-
+            <a className="block hover:text-[#C98955]" href="/menu#lien-he">Chọn lối vào khác →</a>
           </div>
 
 
