@@ -10,7 +10,12 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: "/ty-gia" },
-  openGraph: { title, description, url: "/ty-gia" },
+  openGraph: {
+    images: ["/chia-se/ty-gia"],
+    title,
+    description,
+    url: "/ty-gia",
+  },
 };
 export const dynamic = "force-dynamic";
 async function load() {

@@ -1,4 +1,5 @@
 "use client";
+import SeoPanel from "../SeoPanel";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { cmsRequest } from "@/app/admin/request";
@@ -239,6 +240,7 @@ export default function PostEditor({ id }: { id?: string }) {
               onChange={(e) => change({ content: e.target.value })}
             />
           </label>
+          <SeoPanel form={form} apply={change} />
           <details>
             <summary>Tùy chọn · đường dẫn, ảnh bìa và SEO</summary>
             <label>

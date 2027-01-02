@@ -15,7 +15,7 @@ export const metadata = {
     description,
     url: "/congnghe",
     type: "website",
-    images: ["/og-image.jpg"],
+    images: ["/chia-se/congnghe"],
   },
 };
 export default async function Technology() {

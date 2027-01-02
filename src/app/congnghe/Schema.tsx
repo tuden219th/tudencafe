@@ -1,6 +1,7 @@
 const origin = "https://tudencafe.com";
 const brand = { "@type": "Organization", name: "Từ Đến Coffee", url: origin };
 type Props = {
+  section?: string;
   title: string;
   href: string;
   description: string;
@@ -12,6 +13,7 @@ type Props = {
   items?: { title: string; href: string }[];
 };
 export function Schema({
+  section = "Công nghệ",
   title,
   href,
   description,
@@ -28,7 +30,7 @@ export function Schema({
       "@type": "BreadcrumbList",
       itemListElement: [
         ["Trang chủ", origin + "/"],
-        ["Công nghệ", origin + "/congnghe"],
+        [section, origin + "/" + href.split("/")[1]],
         ...(!items ? [[title, url]] : []),
       ].map(([name, item], i) => ({
         "@type": "ListItem",

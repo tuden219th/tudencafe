@@ -9,7 +9,12 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: "/lich-xem-tv" },
-  openGraph: { title, description, url: "/lich-xem-tv" },
+  openGraph: {
+    images: ["/chia-se/lich-xem-tv"],
+    title,
+    description,
+    url: "/lich-xem-tv",
+  },
 };
 export default function Page() {
   return (

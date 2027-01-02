@@ -10,7 +10,12 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: "/tinh-lai-suat" },
-  openGraph: { title, description, url: "/tinh-lai-suat" },
+  openGraph: {
+    images: ["/chia-se/tinh-lai-suat"],
+    title,
+    description,
+    url: "/tinh-lai-suat",
+  },
 };
 export default function Page() {
   return (

@@ -83,7 +83,7 @@ const apps = [
   {
     icon: MapPin,
     title: "Liên hệ",
-    href: "/contact",
+    href: "/menu#lien-he",
   },
 ];
 

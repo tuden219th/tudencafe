@@ -107,7 +107,8 @@ export default function Footer() {
             </a>
 
 
-            <a
+            <a className="block hover:text-[#C98955]" href="tel:0981815219">☎ 0981 815 219</a>
+<a
               href="tel:0988242921"
               className="
                 block

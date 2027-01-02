@@ -29,15 +29,16 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   metadataBase: new URL("https://tudencafe.com"),
 
   title: {
-    default: "Từ Đến Coffee | From where you are, To where you want to be",
+    default: "Từ Đến Coffee – Cà phê tại 219 Tô Hiệu, Nghĩa Đô, Hà Nội",
     template: "%s | Từ Đến Coffee",
   },
 
   description:
-    "Từ Đến Coffee - Một góc nhỏ cho những hành trình lớn. Cà phê, không gian và những câu chuyện kết nối tại Hà Nội.",
+    "Xem menu, giá đồ uống và đường đến Từ Đến Coffee ở 219 Tô Hiệu, Nghĩa Đô, khu vực Cầu Giấy, Hà Nội. Quán mở cửa hằng ngày từ 7h đến 22h.",
 
   alternates: {
     canonical: "https://tudencafe.com/",
@@ -63,9 +64,10 @@ export const metadata: Metadata = {
   creator: "Từ Đến Coffee",
 
   openGraph: {
-    title: "Từ Đến Coffee | From where you are, To where you want to be",
+    title: "Từ Đến Coffee – Cà phê tại 219 Tô Hiệu, Nghĩa Đô, Hà Nội",
 
-    description: "Một góc nhỏ cho những hành trình lớn.",
+    description:
+      "Xem menu, giá đồ uống và đường đến Từ Đến Coffee ở 219 Tô Hiệu, Nghĩa Đô, khu vực Cầu Giấy, Hà Nội. Quán mở cửa hằng ngày từ 7h đến 22h.",
 
     url: "https://tudencafe.com",
 
@@ -85,15 +87,7 @@ export const metadata: Metadata = {
     ],
   },
 
-  twitter: {
-    card: "summary_large_image",
-
-    title: "Từ Đến Coffee",
-
-    description: "Một góc nhỏ cho những hành trình lớn.",
-
-    images: ["https://tudencafe.com/og-image.jpg"],
-  },
+  twitter: { card: "summary_large_image" },
 
   robots: {
     index: true,

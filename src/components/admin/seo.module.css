@@ -1,0 +1,44 @@
+.panel {
+  padding: 16px;
+  border-radius: 18px;
+  background: #f5f7f0;
+  border: 1px solid #ccd9d0;
+  margin: 18px 0;
+  line-height: 1.65;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #174c42;
+}
+.panel p {
+  margin: 10px 0;
+}
+.panel h3 {
+  font-size: 16px;
+  margin: 16px 0 6px;
+  font-weight: 700;
+}
+.panel a {
+  display: block;
+  text-decoration: underline;
+  padding: 6px 0;
+  color: #145747;
+}
+.preview {
+  font-family: Arial, sans-serif;
+  background: white;
+  color: #444746;
+  padding: 16px;
+  border-radius: 14px;
+  margin: 12px 0;
+  font-size: 15px;
+}
+.preview div {
+  font-size: 20px;
+  line-height: 1.35;
+  color: #1a0dab;
+  margin: 6px 0;
+}

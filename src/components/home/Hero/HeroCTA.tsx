@@ -18,7 +18,7 @@ export default function HeroCTA() {
       "
     >
       <Button
-        href="/coffee"
+        href="/menu"
         className="
           rounded-[6.5px]
           bg-gradient-to-r

@@ -116,7 +116,7 @@ export default function Account({ mode }: { mode: keyof typeof titles }) {
         }
         const next = new URLSearchParams(location.search).get("next") || "";
         location.replace(
-          /^\/admin\/(?:cms(?:\/password)?|bientap|xuhuong|posts\/new)(?:\?[^#]*)?$/.test(
+          /^\/admin\/(?:cms(?:\/password)?|bientap|xuhuong|seo|posts\/new)(?:\?[^#]*)?$/.test(
             next,
           )
             ? next

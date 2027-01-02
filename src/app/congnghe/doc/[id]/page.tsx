@@ -1,3 +1,4 @@
+import { Related } from "../../Related";
 import { Schema } from "../../Schema";
 import { firstEdition } from "../../catalog";
 import Link from "next/link";
@@ -26,7 +27,7 @@ export async function generateMetadata(props: Props) {
       publishedTime: firstEdition,
       locale: "vi_VN",
       url,
-      images: ["/og-image.jpg"],
+      images: ["/chia-se" + url],
     },
   };
 }
@@ -46,6 +47,7 @@ export default async function Read(props: Props) {
           href={"/congnghe/doc/" + p.slug}
           date={firstEdition}
           description={p.summary}
+          image={"/chia-se/congnghe/doc/" + p.slug}
           source={p.url}
         />
         <article>
@@ -73,18 +75,11 @@ export default async function Read(props: Props) {
             Nguồn · {p.source} · {p.date} ↗
           </a>
         </article>
-        <div className={s.more}>
-          <h2>Đọc tiếp</h2>
-          {stories
-            .filter((a) => a !== p)
-            .slice(0, 3)
-            .map((a) => (
-              <Link key={a.slug} href={"/congnghe/doc/" + a.slug}>
-                {a.title} →
-              </Link>
-            ))}
-          <Link href="/congnghe">← Tất cả bài công nghệ</Link>
-        </div>
+        <Related
+          href={"/congnghe/doc/" + p.slug}
+          title={p.title}
+          topic={p.topic}
+        />
       </div>
     </main>
   );

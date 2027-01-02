@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Về Từ Đến Coffee",
+  title: "Câu chuyện quán cà phê ở 219 Tô Hiệu",
   description:
     "Câu chuyện về Từ Đến Coffee - nơi mỗi ly cà phê là điểm bắt đầu cho một hành trình mới.",
   alternates: { canonical: "/about" },
   openGraph: {
+    images: ["/chia-se/about"],
     title: "Về Từ Đến Coffee",
     description:
       "Từ Đến Coffee tại 219 Tô Hiệu, Nghĩa Đô, Hà Nội — không gian để học tập, làm việc và kết nối.",
@@ -56,8 +57,8 @@ export default function AboutPage() {
 
             <p>
               Website này cũng là một phần của hành trình ấy. Không chỉ giới
-              thiệu quán, đây còn là nền tảng để xây dựng hệ sinh thái số của
-              Từ Đến Coffee với đặt món, AI Assistant, kiến thức cà phê và nhiều
+              thiệu quán, đây còn là nền tảng để xây dựng hệ sinh thái số của Từ
+              Đến Coffee với đặt món, AI Assistant, kiến thức cà phê và nhiều
               trải nghiệm mới trong tương lai.
             </p>
           </div>
@@ -68,25 +69,22 @@ export default function AboutPage() {
       <section className="mx-auto max-w-6xl px-6 pb-24">
         <div className="grid gap-8 md:grid-cols-2">
           <div className="rounded-3xl bg-white p-10 shadow-sm">
-            <h2 className="font-[var(--font-playfair)] text-3xl">
-              Sứ mệnh
-            </h2>
+            <h2 className="font-[var(--font-playfair)] text-3xl">Sứ mệnh</h2>
 
             <p className="mt-6 leading-8 opacity-80">
               Mang đến những trải nghiệm cà phê chân thành kết hợp với công nghệ
-              hiện đại để mỗi lần ghé quán đều trở thành một hành trình đáng nhớ.
+              hiện đại để mỗi lần ghé quán đều trở thành một hành trình đáng
+              nhớ.
             </p>
           </div>
 
           <div className="rounded-3xl bg-white p-10 shadow-sm">
-            <h2 className="font-[var(--font-playfair)] text-3xl">
-              Tầm nhìn
-            </h2>
+            <h2 className="font-[var(--font-playfair)] text-3xl">Tầm nhìn</h2>
 
             <p className="mt-6 leading-8 opacity-80">
               Xây dựng Từ Đến Coffee trở thành một thương hiệu cà phê hiện đại,
-              nơi công nghệ giúp nâng cao trải nghiệm khách hàng, tối ưu vận hành
-              và kết nối cộng đồng.
+              nơi công nghệ giúp nâng cao trải nghiệm khách hàng, tối ưu vận
+              hành và kết nối cộng đồng.
             </p>
           </div>
         </div>

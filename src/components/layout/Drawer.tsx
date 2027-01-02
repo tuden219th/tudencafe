@@ -25,12 +25,12 @@ const menu = [
   { icon: House, title: "Trang chủ", href: "/" },
   { icon: Cpu, title: "Công nghệ", href: "/congnghe" },
   { icon: Compass, title: "Hành trình", href: "#journey" },
-  { icon: Coffee, title: "Menu chọn món", href: "#menu" },
+  { icon: Coffee, title: "Menu chọn món", href: "/menu" },
   { icon: BookOpen, title: "Kiến thức cà phê", href: "/coffee" },
   { icon: Sparkles, title: "Trợ lý ảo AI", href: "#assistant" },
   { icon: Newspaper, title: "Góc đọc & tiện ích", href: "/tintuc" },
   { icon: Users, title: "Về chúng tôi", href: "/about" },
-  { icon: MapPin, title: "Liên hệ", href: "/contact" },
+  { icon: MapPin, title: "Liên hệ", href: "/menu#lien-he" },
   { icon: UserRoundCog, title: "Đăng nhập quản trị", href: "/admin/cms" },
 ];
 
@@ -366,7 +366,7 @@ export default function Drawer({
                 text-[#6B5D52]
               "
             >
-              📞 0981 815 219
+              <a href="tel:0981815219">0981 815 219</a> · <a href="tel:0972516250">0972 516 250</a>
               <br />
               🌐 tudencafe.com
             </p>

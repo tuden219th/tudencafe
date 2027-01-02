@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await catalog(true);
 
   return [
+    { url: "https://tudencafe.com/menu" },
     ...posts
       .filter(
         (p) =>

@@ -21,7 +21,7 @@ export async function generateMetadata(props: Props) {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { url, title, description },
+    openGraph: { images: ["/chia-se" + url], url, title, description },
   };
 }
 export default async function Page(props: Props) {

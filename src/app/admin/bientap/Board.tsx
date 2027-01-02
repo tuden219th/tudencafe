@@ -1,4 +1,5 @@
 "use client";
+import SeoPanel from "@/components/admin/SeoPanel";
 import Link from "next/link";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabase/client";
@@ -134,6 +135,16 @@ function Editor({
                 onChange={(e) => setContent(e.target.value)}
               />
             </label>
+            <SeoPanel
+              source={item.url}
+              form={{
+                ...item,
+                title,
+                excerpt,
+                content,
+                seo_description: excerpt.slice(0, 160),
+              }}
+            />
             <details>
               <summary>
                 Xem trước · {content.trim().split(/\s+/).filter(Boolean).length}{" "}

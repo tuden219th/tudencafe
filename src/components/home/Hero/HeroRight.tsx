@@ -17,7 +17,8 @@ export default function HeroRight() {
         alt="Từ Đến Coffee"
         width={760}
         height={920}
-        priority
+        preload
+        sizes="(max-width: 480px) 86vw, (max-width: 1023px) 420px, (max-width: 1350px) 46vw, 620px"
         className="
           h-auto
           w-[92%]

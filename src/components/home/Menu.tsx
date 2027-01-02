@@ -1,3 +1,4 @@
+import Link from "next/link";
 const menuStops = [
   {
     number: "01",
@@ -192,6 +193,7 @@ export default function Menu() {
 
         </div>
 
+        <Link href="/menu" className="inline-block mt-8 font-semibold underline underline-offset-4">Xem thực đơn cà phê và giá từng món →</Link>
       </div>
     </section>
   );

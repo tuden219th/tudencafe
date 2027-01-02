@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from "next/link";
 import { Calculator } from "@/components/TimeTools";
 import s from "../tools.module.css";
 const title = "Tính số ngày giữa hai ngày";
@@ -8,7 +8,12 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: "/tinh-ngay" },
-  openGraph: { title, description, url: "/tinh-ngay" },
+  openGraph: {
+    images: ["/chia-se/tinh-ngay"],
+    title,
+    description,
+    url: "/tinh-ngay",
+  },
 };
 export default function Page() {
   return (

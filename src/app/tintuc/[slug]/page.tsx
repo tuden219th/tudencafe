@@ -1,3 +1,5 @@
+import { Schema } from "../../congnghe/Schema";
+import { iso } from "@/lib/blog/news";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -22,6 +24,7 @@ export async function generateMetadata({ params }: Props) {
     description: post.description,
     alternates: { canonical: url },
     openGraph: {
+      images: [post.source === "markdown" ? "/chia-se" + url : "/og-image.jpg"],
       type: "article",
       url,
       title: post.title,
@@ -35,6 +38,23 @@ export default async function Story({ params }: Props) {
   return (
     <main className={s.story}>
       <Link href="/tintuc">← Tất cả bài viết</Link>
+      <Schema
+        section="Góc đọc"
+        title={post.title}
+        href={"/tintuc/" + slug}
+        description={post.description}
+        image={
+          post.source === "markdown"
+            ? "/chia-se/tintuc/" + slug
+            : "/og-image.jpg"
+        }
+        author={post.author}
+        date={
+          post.date && /^\d{2}\/\d{2}\/\d{4}$/.test(post.date)
+            ? iso(post.date)
+            : undefined
+        }
+      />
       <article>
         <small>{post.category}</small>
         <h1>{post.title}</h1>

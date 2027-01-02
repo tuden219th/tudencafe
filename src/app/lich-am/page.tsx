@@ -9,7 +9,12 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: "/lich-am" },
-  openGraph: { title, description, url: "/lich-am" },
+  openGraph: {
+    images: ["/chia-se/lich-am"],
+    title,
+    description,
+    url: "/lich-am",
+  },
 };
 export const dynamic = "force-dynamic";
 export default function Page() {

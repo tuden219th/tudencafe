@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ChartNoAxesCombined,
   LayoutDashboard,
   PenLine,
   Newspaper,
@@ -17,6 +18,7 @@ const links = [
   ["/admin/posts/new", "Viết bài", PenLine],
   ["/admin/bientap", "Duyệt bài", Newspaper],
   ["/admin/xuhuong", "Xu hướng", TrendingUp],
+  ["/admin/seo", "SEO", ChartNoAxesCombined],
   ["/admin/cms/password", "Đổi mật khẩu", KeyRound],
 ] as const;
 export default function Frame({ children }: { children: React.ReactNode }) {

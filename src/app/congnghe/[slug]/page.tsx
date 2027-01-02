@@ -1,3 +1,4 @@
+import { Related } from "../Related";
 import { Schema } from "../Schema";
 import { cache } from "react";
 import type { Metadata } from "next";
@@ -69,7 +70,7 @@ export async function generateMetadata({
         {
           url:
             (!coverArt(post.cover_image) && post.cover_image) ||
-            "https://tudencafe.com/og-image.jpg",
+            "/chia-se/congnghe/" + post.slug,
 
           alt: post.title,
         },
@@ -85,7 +86,7 @@ export async function generateMetadata({
 
       images: [
         (!coverArt(post.cover_image) && post.cover_image) ||
-          "https://tudencafe.com/og-image.jpg",
+          "/chia-se/congnghe/" + post.slug,
       ],
     },
   };
@@ -110,7 +111,10 @@ export default async function ArticlePage({ params }: PageProps) {
         modified={post.updated_at}
         author={post.author}
         href={post.canonical_url || "/congnghe/" + post.slug}
-        image={coverArt(post.cover_image) ? undefined : post.cover_image}
+        image={
+          (!coverArt(post.cover_image) && post.cover_image) ||
+          "/chia-se/congnghe/" + post.slug
+        }
       />{" "}
       <article
         className={s.read}
@@ -238,9 +242,11 @@ export default async function ArticlePage({ params }: PageProps) {
             ))}
         </div>
 
-        <Link className={s.source} href="/congnghe">
-          Đọc thêm bài công nghệ →
-        </Link>
+        <Related
+          href={"/congnghe/" + post.slug}
+          title={post.title}
+          topic={post.category || ""}
+        />
       </article>
     </>
   );

@@ -1,45 +1,54 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Kiến thức Cà phê",
   description:
-    "Khám phá thế giới cà phê cùng Từ Đến Cafe. Tìm hiểu về hạt cà phê, phương pháp pha, espresso, latte, cold brew và nhiều kiến thức thú vị khác.",
+    "Chọn đen đá hay nâu đá, phân biệt latte với cappuccino, tìm hiểu cold brew và cách nếm cà phê khi nguội.",
   alternates: { canonical: "/coffee" },
   openGraph: {
     title: "Kiến thức Cà phê | Từ Đến Coffee",
     description:
-      "Khám phá hạt cà phê, phương pháp pha và văn hóa thưởng thức cà phê cùng Từ Đến.",
+      "Chọn cà phê Việt, latte, cappuccino hoặc cold brew theo sở thích của bạn.",
     url: "/coffee",
+    images: ["/chia-se/coffee"],
   },
 };
 
 const categories = [
   {
-    title: "Hạt cà phê",
-    description: "Arabica, Robusta, Liberica, Excelsa và câu chuyện phía sau từng loại hạt.",
-    icon: "🌱",
-    comingSoon: true,
-  },
-  {
-    title: "Phương pháp pha",
-    description: "Espresso, Pour Over, V60, French Press, Moka Pot và nhiều phương pháp khác.",
+    title: "Đen đá hay nâu đá?",
+    description:
+      "Nếu thích vị cà phê rõ ngay từ ngụm đầu, hãy bắt đầu với đen đá. Nếu thích hậu vị ngọt và sánh hơn, thử nâu đá với sữa đặc. Bạn có thể nhờ quán để sữa riêng và thêm từng chút một.",
     icon: "☕",
-    comingSoon: true,
+    href: "/menu#vietnamese",
+    label: "Xem cà phê Việt",
   },
   {
-    title: "Đồ uống",
-    description: "Latte, Cappuccino, Americano, Cold Brew và các thức uống đặc trưng của Từ Đến.",
+    title: "Latte hay cappuccino?",
+    description:
+      "Cả hai đều kết hợp espresso và sữa. Latte thường có nhiều sữa nóng, lớp bọt mỏng và vị mềm hơn. Chọn cappuccino nếu bạn thích cảm giác lớp bọt dày chạm môi trước khi nếm cà phê.",
     icon: "🥛",
-    comingSoon: true,
+    href: "/menu#espresso",
+    label: "Xem espresso bar",
   },
   {
-    title: "Văn hóa cà phê",
-    description: "Những câu chuyện về cà phê Việt Nam và văn hóa thưởng thức trên thế giới.",
-    icon: "🌍",
-    comingSoon: true,
+    title: "Cold brew khác cà phê đá thế nào?",
+    description:
+      "Cà phê đá có thể được pha nóng rồi thêm đá. Với cold brew, cà phê ngâm trong nước mát hoặc lạnh nhiều giờ trước khi lọc. Nếu thích vị chua của quả, thử một ly kết hợp chanh vàng hoặc sấu.",
+    icon: "🧊",
+    href: "/menu#coldbrew",
+    label: "Xem các vị cold brew",
+  },
+  {
+    title: "Thích uống nóng hay để nguội?",
+    description:
+      "Thử cùng một tách ở ba thời điểm. Khi còn ấm, chú ý hương thơm. Vài phút sau, thử lại và để ý vị chua, ngọt. Đến ngụm cuối, xem vị nào còn lưu lại lâu nhất.",
+    icon: "🌱",
+    href: "/tintuc/thu-ca-phe-khi-nguoi",
+    label: "Thử nếm cùng Từ Đến",
   },
 ];
-
 export default function CoffeePage() {
   return (
     <main className="bg-[#F5EBDD] text-[#3B2416]">
@@ -53,9 +62,9 @@ export default function CoffeePage() {
         </h1>
 
         <p className="mx-auto mt-8 max-w-3xl text-lg leading-9 opacity-80">
-          Từ Đến Cafe không chỉ mong muốn phục vụ những ly cà phê ngon,
-          mà còn chia sẻ kiến thức để mỗi người hiểu hơn về thế giới cà phê
-          và tìm thấy hương vị phù hợp với mình.
+          Từ Đến Cafe không chỉ mong muốn phục vụ những ly cà phê ngon, mà còn
+          chia sẻ kiến thức để mỗi người hiểu hơn về thế giới cà phê và tìm thấy
+          hương vị phù hợp với mình.
         </p>
       </section>
 
@@ -68,17 +77,16 @@ export default function CoffeePage() {
             >
               <div className="text-5xl">{item.icon}</div>
 
-              <h2 className="mt-6 text-2xl font-semibold">
-                {item.title}
-              </h2>
+              <h2 className="mt-6 text-2xl font-semibold">{item.title}</h2>
 
-              <p className="mt-4 leading-8 opacity-75">
-                {item.description}
-              </p>
+              <p className="mt-4 leading-8 opacity-75">{item.description}</p>
 
-              <div className="mt-8 inline-flex rounded-full bg-[#294A3A] px-4 py-2 text-sm text-white">
-                Sắp ra mắt
-              </div>
+              <Link
+                href={item.href}
+                className="mt-8 inline-flex rounded-full bg-[#294A3A] px-4 py-2 text-sm text-white"
+              >
+                {item.label} →
+              </Link>
             </article>
           ))}
         </div>
@@ -91,9 +99,8 @@ export default function CoffeePage() {
           </h2>
 
           <p className="mt-6 leading-8 opacity-75">
-            Trong thời gian tới, Từ Đến Cafe sẽ liên tục cập nhật các bài viết,
-            hướng dẫn và câu chuyện về cà phê để nơi đây trở thành một thư viện
-            kiến thức dành cho tất cả những ai yêu cà phê.
+            <Link href="/menu">Thực đơn và giá →</Link> ·{" "}
+            <Link href="/">Về trang chủ</Link>
           </p>
         </div>
       </section>

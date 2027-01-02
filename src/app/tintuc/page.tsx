@@ -7,6 +7,7 @@ export const metadata = {
   description,
   alternates: { canonical: "/tintuc" },
   openGraph: {
+    images: ["/chia-se/tintuc"],
     title: "Góc đọc và tiện ích | Từ Đến Coffee",
     url: "/tintuc",
     description,

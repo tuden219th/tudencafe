@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { events } from "@/lib/dates";
 import { Featured } from "@/components/TimeTools";
@@ -19,7 +19,7 @@ export async function generateMetadata(props: Props) {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url },
+    openGraph: { images: ["/chia-se" + url], title, description, url },
   };
 }
 export default async function Page(props: Props) {
